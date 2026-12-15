@@ -20,3 +20,7 @@ Before material discovery, development, audit, correction or promotion inspect a
 ## Research leads (recheck at adoption)
 - https://agilealliance.org/glossary/atdd/
 - https://www.w3.org/WAI/test-evaluate/
+
+## Storefront scope and user verification (NOT_RUN)
+
+Confirm whether the repository is a brief or actual site before defining a test target. For an implemented catalogue, use fictional approved entries and verify visible name, category, contact destination and responsive/keyboard navigation against the brief. Alternative layouts are valid; invented stock/prices, broken contact link or misleading checkout claims fail. If only a brief exists, record design readiness rather than browser PASS. Owner approves factual content and asset rights. No deployment or external communication. [W3C WAI](https://www.w3.org/WAI/test-evaluate/).
