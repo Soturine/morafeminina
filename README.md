@@ -1,5 +1,46 @@
 # Moda Local Chic
 
+**[Abrir o site de demonstração](https://soturine.github.io/morafeminina/)**
+
+![Passeio pelo site no computador](docs/imagens/computador.gif)
+
+<table>
+  <tr>
+    <td><img src="docs/imagens/celular.gif" width="230" alt="Passeio pelo site no celular"></td>
+    <td><img src="docs/imagens/celular-inicio.jpg" width="230" alt="Início, no celular"></td>
+    <td><img src="docs/imagens/celular-peca.jpg" width="230" alt="Uma peça, no celular"></td>
+    <td><img src="docs/imagens/celular-loja.jpg" width="230" alt="A loja, no celular"></td>
+  </tr>
+</table>
+
+<details>
+<summary>Mais telas no computador</summary>
+
+![Início](docs/imagens/computador-inicio.jpg)
+
+![Moda feminina](docs/imagens/computador-feminino.jpg)
+
+![Moda infantil](docs/imagens/computador-infantil.jpg)
+
+![A loja](docs/imagens/computador-loja.jpg)
+
+</details>
+
+> Demonstração: peças, preços e parte das fotos são exemplos. O botão do WhatsApp abre uma conversa de verdade com a loja.
+
+## Como o site está hoje (dezembro de 2026)
+
+O texto abaixo desta seção é o pedido original do site. O que vale agora:
+
+- **Comprar é um caminho só:** escolher o tamanho, pôr na sacola e mandar tudo em uma mensagem de WhatsApp. Não há pagamento no site.
+- **Peça sem foto não aparece.** As 51 fotos que vinham do Google Maps pararam de abrir e foram retiradas. As peças continuam em `src/data/products.ts` e voltam sozinhas quando ganharem `image`.
+- **Para trocar uma foto:** ponha o arquivo em `public/fotos/` e aponte `image: "/fotos/arquivo.webp"` na peça. `focus` diz que parte não pode ser cortada, como `"30% 50%"`.
+- **As fotos de `src/data/demo-photos.ts` são ilustrativas**, de uso livre ([autores](public/fotos/CREDITOS.md)). Não são peças da loja.
+- **Preços são exemplos.** Desconto e parcelamento só aparecem com preço confirmado pela loja.
+- **Cores e letras** ficam em `src/styles.css`. O roxo e o rosa são os do cartão da loja.
+- **Conferir:** `npm test`, `npm run lint` e `npm run build`.
+
+
 Crie um site completo, moderno, profissional e responsivo para uma loja física chamada Moda Moda Feminina, localizada em Jacareí - SP.
 
 Quero um resultado que pareça ter sido desenvolvido por uma agência profissional de moda, e não um template genérico ou um site com aparência de projeto gerado por IA.
@@ -1030,3 +1071,9 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Demonstração no GitHub Pages
+
+`npm run pagina` monta o site em `pagina/`. O conteúdo dessa pasta vai para a
+branch `pagina`, que é a única coisa publicada. Ela pede para não aparecer no
+Google, para não concorrer com o endereço oficial.

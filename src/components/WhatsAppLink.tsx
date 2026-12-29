@@ -20,6 +20,7 @@ export function WhatsAppLink({
   message = site.whatsapp.defaultMessage,
   context,
   children,
+  onClick,
   ...props
 }: Props) {
   return (
@@ -27,7 +28,10 @@ export function WhatsAppLink({
       href={whatsappUrl(message)}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={() => track("whatsapp_click", context ? { context } : undefined)}
+      onClick={(event) => {
+        track("whatsapp_click", context ? { context } : undefined);
+        onClick?.(event);
+      }}
       className={cn(buttonVariants({ variant, size }), className)}
       {...props}
     >

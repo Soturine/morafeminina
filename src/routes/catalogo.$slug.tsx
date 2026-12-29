@@ -1,6 +1,7 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { DepartmentCatalog, departmentFilters } from "@/components/DepartmentCatalog";
 import { Section, SectionHeading } from "@/components/Section";
+import { ButtonLink } from "@/components/Button";
 import { productsQuery } from "@/features/catalog/queries";
 import { departmentBySlug } from "@/infrastructure/catalog/taxonomy";
 
@@ -56,15 +57,12 @@ function DepartamentoNotFound() {
     <Section>
       <SectionHeading
         as="h1"
-        eyebrow="Catálogo"
-        title="Departamento não encontrado"
-        description="Esse endereço não existe no catálogo. Veja os departamentos disponíveis."
+        title="Não temos esta seção"
+        description="Veja todas as peças que estão no site agora."
       />
-      <div className="mt-8">
-        <Link to="/catalogo" className="link-underline text-sm uppercase tracking-[0.14em]">
-          Ver catálogo completo
-        </Link>
-      </div>
+      <ButtonLink to="/catalogo" className="mt-8">
+        Ver todas as peças
+      </ButtonLink>
     </Section>
   );
 }
@@ -74,8 +72,8 @@ function DepartamentoError() {
     <Section>
       <SectionHeading
         as="h1"
-        title="Não foi possível carregar este departamento"
-        description="Tente novamente em instantes ou fale conosco pelo WhatsApp."
+        title="As peças não carregaram"
+        description="Pode ser a internet. Atualize a página ou fale com a loja pelo WhatsApp."
       />
     </Section>
   );

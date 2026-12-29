@@ -8,11 +8,6 @@
  * Para trocar a origem no futuro (storage, Places API, upload da loja), basta
  * alterar este módulo — os componentes de interface continuam iguais.
  */
-import interiorAraras from "@/assets/loja/interior-araras.jpg.asset.json";
-import interiorLoja from "@/assets/loja/interior-loja.jpg.asset.json";
-import interiorInfantil from "@/assets/loja/interior-infantil.jpg.asset.json";
-import fachada from "@/assets/loja/fachada.jpg.asset.json";
-import fachadaLateral from "@/assets/loja/fachada-lateral.jpg.asset.json";
 import femininoVestidos from "@/assets/loja/feminino-vestidos.jpg.asset.json";
 import femininoCalcas from "@/assets/loja/feminino-calcas.jpg.asset.json";
 import femininoLook from "@/assets/loja/feminino-look.jpg.asset.json";
@@ -40,42 +35,31 @@ const p = (
   height: number,
 ): StorePhoto => ({ id, src: asset.url, alt, width, height });
 
+/** Tiradas na loja em 29/12/2026 e guardadas em `public/fotos/`. */
+const nova = (id: string, alt: string, width: number, height: number): StorePhoto => ({
+  id,
+  src: `/fotos/${id}.webp`,
+  alt,
+  width,
+  height,
+});
+
 export const storePhotos = {
-  interiorAraras: p(
-    "interior-araras",
-    interiorAraras,
-    "Corredor da loja Mora Moda com araras de roupas femininas",
-    750,
-    1000,
+  fachada: nova(
+    "loja-fachada",
+    "Fachada roxa da Mora Moda acesa no fim da tarde, com manequins na porta",
+    720,
+    940,
   ),
-  interiorLoja: p(
-    "interior-loja",
-    interiorLoja,
-    "Vista interna da loja Mora Moda com prateleiras e araras",
-    1000,
-    750,
+  fachadaLateral: nova("loja-vitrine", "Vitrine da esquina enfeitada para o Ano-Novo", 660, 1280),
+  interiorAraras: nova("loja-araras", "Araras de vestidos e conjuntos dentro da loja", 720, 960),
+  interiorInfantil: nova(
+    "loja-infantil",
+    "Parede de roupa infantil e enxoval, com jeans na frente",
+    720,
+    960,
   ),
-  interiorInfantil: p(
-    "interior-infantil",
-    interiorInfantil,
-    "Área infantil da loja com roupas e acessórios para crianças",
-    1000,
-    750,
-  ),
-  fachada: p(
-    "fachada",
-    fachada,
-    "Fachada da loja Mora Moda na R. Santo Ivo, em Jacareí",
-    562,
-    1000,
-  ),
-  fachadaLateral: p(
-    "fachada-lateral",
-    fachadaLateral,
-    "Vista lateral da fachada da loja Mora Moda",
-    562,
-    1000,
-  ),
+  interiorLoja: nova("loja-corredor", "Corredor da loja entre as araras", 720, 1000),
   femininoVestidos: p(
     "feminino-vestidos",
     femininoVestidos,

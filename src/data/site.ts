@@ -35,7 +35,8 @@ export const site = {
 
   /** Links externos. Deixe string vazia para ocultar o link na interface. */
   links: {
-    facebook: "https://www.facebook.com/",
+    /** O endereço antigo levava à página inicial do Facebook, não à da loja. */
+    facebook: "" as string,
     instagram: "https://www.instagram.com/mora.feminina/",
     /** Perfil oficial no Google Maps. */
     googleProfile:
@@ -64,11 +65,14 @@ export const site = {
   services: ["Compras na loja", "Retirada na loja", "Entrega"],
 
   /**
-   * Horários de funcionamento. Enquanto a lista estiver vazia, o site exibe
-   * "Consulte nosso horário pelo WhatsApp" em vez de inventar horários.
-   * Exemplo: [{ days: "Segunda a sexta", hours: "09h - 18h" }]
+   * Horário da ficha da loja no Google. Confirme com a loja antes de publicar.
+   * Com a lista vazia, o site convida a perguntar o horário pelo WhatsApp.
    */
-  openingHours: [] as { days: string; hours: string }[],
+  openingHours: [
+    { days: "Segunda a sexta", hours: "9h às 18h" },
+    { days: "Sábado", hours: "9h às 17h" },
+    { days: "Domingo", hours: "9h às 13h" },
+  ] as { days: string; hours: string }[],
 
   /** Campos institucionais opcionais — preencha quando a informação existir. */
   institutional: {
@@ -83,31 +87,6 @@ export const site = {
   },
 } as const;
 
-export type Highlight = { title: string; text: string; icon: "sparkles" | "tag" | "heart" | "bag" };
-
-export const highlights: Highlight[] = [
-  {
-    title: "Variedade",
-    text: "Moda feminina e infantil em um só lugar.",
-    icon: "sparkles",
-  },
-  {
-    title: "Bom custo-benefício",
-    text: "Peças bonitas e de qualidade com preços acessíveis.",
-    icon: "tag",
-  },
-  {
-    title: "Atendimento próximo",
-    text: "Atendimento pessoal para ajudar cada cliente a encontrar o que procura.",
-    icon: "heart",
-  },
-  {
-    title: "Compre como preferir",
-    text: "Compre na loja, retire seu pedido ou consulte possibilidade de entrega.",
-    icon: "bag",
-  },
-];
-
 export type Testimonial = { text: string };
 
 /** Depoimentos reais informados pela loja. Não adicionar avaliações fictícias. */
@@ -120,13 +99,3 @@ export const testimonials: Testimonial[] = [
   },
   { text: "Maravilhosas roupas, qualidade ótima, atendimento excelente." },
 ];
-
-export const navigation = [
-  { label: "Início", to: "/" },
-  { label: "Feminino", to: "/feminino" },
-  { label: "Infantil", to: "/infantil" },
-  { label: "Novidades", to: "/novidades" },
-  { label: "Galeria", to: "/galeria" },
-  { label: "Sobre", to: "/sobre" },
-  { label: "Localização", to: "/contato" },
-] as const;

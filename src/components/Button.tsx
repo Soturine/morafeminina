@@ -4,20 +4,21 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 export const buttonVariants = cva(
-  "inline-flex max-w-full items-center justify-center gap-2 text-balance rounded-sm text-[0.8125rem] font-medium uppercase tracking-[0.14em] transition-colors duration-200 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex max-w-full items-center justify-center gap-2 rounded-full text-center font-medium leading-tight transition-[background-color,color,border-color,transform] duration-200 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-primary-foreground hover:bg-accent",
-        outline: "border border-primary/25 text-primary hover:border-primary hover:bg-secondary",
+        primary: "bg-primary text-primary-foreground hover:bg-fachada-escura",
+        outline: "border border-input text-primary hover:border-primary hover:bg-secondary",
         ghost: "text-primary hover:bg-secondary",
-        whatsapp: "bg-whatsapp text-whatsapp-foreground hover:brightness-95",
-        accent: "bg-accent text-accent-foreground hover:brightness-110",
+        whatsapp: "bg-whatsapp text-whatsapp-foreground hover:brightness-110",
+        claro: "bg-white text-primary hover:bg-secondary",
+        contorno: "border border-white/60 text-white hover:border-white hover:bg-white/10",
       },
       size: {
-        sm: "h-9 px-4",
-        md: "h-11 px-6",
-        lg: "h-12 px-8",
+        sm: "min-h-11 px-5 text-[0.9375rem]",
+        md: "min-h-12 px-6 text-base",
+        lg: "min-h-14 px-8 text-lg",
       },
     },
     defaultVariants: { variant: "primary", size: "md" },

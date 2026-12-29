@@ -3,7 +3,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { newProductsQuery } from "@/features/catalog/queries";
 import { Catalog } from "@/components/Catalog";
 import { InstagramSection } from "@/components/InstagramSection";
-import { PhotoGallery } from "@/components/PhotoGallery";
 import { Section, SectionHeading } from "@/components/Section";
 
 const title = "Novidades | Mora Moda Feminina e Infantil em Jacareí";
@@ -33,28 +32,13 @@ function NovidadesPage() {
 
   return (
     <>
-      <Section className="pb-0">
-        <SectionHeading
-          eyebrow="Chegou na loja"
-          as="h1"
-          title="Novidades"
-          description="As novidades da Mora Moda são anunciadas no Instagram da loja. Abaixo estão as publicações mais recentes do perfil oficial."
-        />
-        {arrivals.length > 0 ? (
-          <div className="mt-10">
-            <Catalog products={arrivals} />
-          </div>
-        ) : null}
+      <Section className="pt-10 md:pt-14">
+        <SectionHeading as="h1" title="Novidades" description="O que acabou de entrar na arara." />
+        <div className="mt-8">
+          <Catalog products={arrivals} />
+        </div>
       </Section>
-
-      <InstagramSection initialCount={6} />
-      <PhotoGallery
-        eyebrow="Galeria"
-        title="Fotos recentes da loja"
-        description="Imagens reais publicadas na ficha da loja no Google."
-        initialCount={8}
-        showLoadMore={false}
-      />
+      <InstagramSection />
     </>
   );
 }

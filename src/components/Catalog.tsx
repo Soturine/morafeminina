@@ -1,282 +1,234 @@
-import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { SlidersHorizontal, X } from "lucide-react";
 import type { Product } from "@/domain/catalog/types";
+import { PRICE_DISCLAIMER, toProductViews } from "@/features/catalog/view-model";
 import {
-  PRICE_DISCLAIMER,
-  toProductViews,
-  type ProductView,
-} from "@/features/catalog/view-model";
+  applyFilters,
+  FILTER_KEYS,
+  ORDERS,
+  PRICES,
+  sortSizes,
+  type Filters,
+} from "@/features/catalog/filters";
+import { useSlideToPlace } from "@/lib/motion";
 import { ProductCard } from "@/components/ProductCard";
 import { EmptyState } from "@/components/EmptyState";
-import { Reveal } from "@/components/Reveal";
+import { Dialog, DialogHeader } from "@/components/Dialog";
+import { Button } from "@/components/Button";
+import { Choices } from "@/components/Choices";
 import { cn } from "@/lib/utils";
 
-type PriceRange = { id: string; label: string; min: number; max: number };
-
-const PRICE_RANGES: PriceRange[] = [
-  { id: "ate-100", label: "Até R$ 100", min: 0, max: 100 },
-  { id: "100-200", label: "R$ 100 a R$ 200", min: 100, max: 200 },
-  { id: "acima-200", label: "Acima de R$ 200", min: 200, max: Infinity },
-];
-
-function Chip({
-  active,
-  children,
-  onClick,
-}: {
-  active: boolean;
-  children: React.ReactNode;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      className={cn(
-        "h-9 rounded-full border px-4 text-xs uppercase tracking-[0.12em] transition-colors",
-        active
-          ? "border-primary bg-primary text-primary-foreground"
-          : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
-      )}
-    >
-      {children}
-    </button>
+const names = (list: (string | undefined)[]) =>
+  [...new Set(list.filter((x): x is string => Boolean(x)))].sort((a, b) =>
+    a.localeCompare(b, "pt-BR"),
   );
-}
 
-function FilterGroup({ legend, children }: { legend: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="min-w-0">
-      <legend className="eyebrow mb-3">{legend}</legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
-    </fieldset>
-  );
-}
+export function Catalog({ products }: { products: Product[] }) {
+  const items = useMemo(() => toProductViews(products), [products]);
+  const filters: Filters = useSearch({ strict: false });
+  const navigate = useNavigate();
+  const grid = useRef<HTMLUListElement>(null);
+  const [panel, setPanel] = useState(false);
 
-function normalize(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
-export function Catalog({
-  products,
-  showAgeFilter,
-}: {
-  products: Product[];
-  /** Por padrão a faceta aparece quando os dados tiverem faixa etária. */
-  showAgeFilter?: boolean;
-}) {
-  const items: ProductView[] = useMemo(() => toProductViews(products), [products]);
-
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string | null>(null);
-  const [size, setSize] = useState<string | null>(null);
-  const [price, setPrice] = useState<string | null>(null);
-  const [age, setAge] = useState<string | null>(null);
-  const [color, setColor] = useState<string | null>(null);
-  const [onlyNew, setOnlyNew] = useState(false);
-
-  const categories = useMemo(
-    () =>
-      Array.from(
-        new Set(items.map((p) => p.categoryName).filter(Boolean) as string[]),
-      ).sort((a, b) => a.localeCompare(b, "pt-BR")),
-    [items],
-  );
-  const sizes = useMemo(() => {
-    const letter = ["RN", "PP", "P", "M", "G", "GG", "XG"];
-    return Array.from(new Set(items.flatMap((p) => p.sizes))).sort((a, b) => {
-      const ia = letter.indexOf(a);
-      const ib = letter.indexOf(b);
-      if (ia !== -1 && ib !== -1) return ia - ib;
-      if (ia !== -1) return -1;
-      if (ib !== -1) return 1;
-      return Number(a) - Number(b);
+  const change = (patch: Record<string, string>) => {
+    const next = Object.fromEntries(
+      Object.entries({ ...filters, ...patch }).filter(([, value]) => value),
+    ) as Filters;
+    void navigate({
+      to: ".",
+      search: next,
+      replace: true,
+      resetScroll: false,
+      viewTransition: false,
     });
-  }, [items]);
-  const ages = useMemo(
-    () => Array.from(new Set(items.map((p) => p.ageLabel).filter(Boolean) as string[])),
-    [items],
+  };
+
+  const types = useMemo(() => names(items.map((p) => p.categoryName)), [items]);
+  const colors = useMemo(() => names(items.flatMap((p) => p.colors)), [items]);
+  const sizes = useMemo(() => sortSizes(items.flatMap((p) => p.sizes)), [items]);
+  const prices = PRICES.filter((range) =>
+    items.some(
+      (p) => p.priceValue !== undefined && p.priceValue >= range.min && p.priceValue < range.max,
+    ),
   );
-  const colors = useMemo(
-    () =>
-      Array.from(new Set(items.flatMap((p) => p.colors))).sort((a, b) =>
-        a.localeCompare(b, "pt-BR"),
-      ),
-    [items],
-  );
-  const priceRanges = useMemo(
-    () =>
-      PRICE_RANGES.filter((range) =>
-        items.some(
-          (p) => p.priceValue !== undefined && p.priceValue >= range.min && p.priceValue < range.max,
-        ),
-      ),
-    [items],
-  );
-  const hasNew = useMemo(() => items.some((p) => p.isNew), [items]);
 
-  const filtered = useMemo(() => {
-    const normalized = normalize(query);
+  const shown = useMemo(() => applyFilters(items, filters), [items, filters]);
+  useSlideToPlace(grid, shown.map((p) => p.slug).join());
 
-    return items.filter((p) => {
-      if (category && p.categoryName !== category) return false;
-      if (size && !p.sizes.includes(size)) return false;
-      if (age && p.ageLabel !== age) return false;
-      if (color && !p.colors.includes(color)) return false;
-      if (onlyNew && !p.isNew) return false;
-      if (price) {
-        const range = PRICE_RANGES.find((r) => r.id === price);
-        if (range) {
-          if (p.priceValue === undefined) return false;
-          if (p.priceValue < range.min || p.priceValue >= range.max) return false;
-        }
-      }
-      if (normalized) {
-        const haystack = normalize(`${p.name} ${p.categoryName ?? ""}`);
-        if (!haystack.includes(normalized)) return false;
-      }
-      return true;
-    });
-  }, [items, category, size, price, age, color, onlyNew, query]);
+  const applied: { key: string; label: string }[] = [
+    ...(filters.busca ? [{ key: "busca", label: `“${filters.busca}”` }] : []),
+    ...FILTER_KEYS.flatMap((key): { key: string; label: string }[] => {
+      const value = filters[key];
+      if (!value) return [];
+      if (key === "tamanho") return [{ key, label: `Tamanho ${value}` }];
+      if (key === "preco")
+        return [{ key, label: PRICES.find((p) => p.id === value)?.label ?? value }];
+      return [{ key, label: value }];
+    }),
+  ];
+  const clear = () => change({ busca: "", tipo: "", tamanho: "", cor: "", preco: "" });
 
-  const ageFilterVisible = (showAgeFilter ?? true) && ages.length > 0;
+  if (items.length === 0) return <EmptyState />;
 
-  const hasFilters =
-    categories.length > 1 ||
-    sizes.length > 0 ||
-    priceRanges.length > 1 ||
-    colors.length > 1 ||
-    hasNew ||
-    ageFilterVisible;
-
-  if (items.length === 0) {
-    return <EmptyState />;
-  }
+  const tab = (value: string, label: string) => {
+    const active = (filters.tipo ?? "") === value;
+    return (
+      <li key={value}>
+        <button
+          type="button"
+          aria-pressed={active}
+          onClick={() => change({ tipo: value })}
+          className={cn(
+            "min-h-12 whitespace-nowrap border-b-2 px-1 text-lg transition-colors",
+            active
+              ? "border-primary font-semibold text-primary"
+              : "border-transparent text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {label}
+        </button>
+      </li>
+    );
+  };
 
   return (
     <div>
-      <div className="border-y border-border py-6">
-        <label className="relative block max-w-md">
-          <span className="sr-only">Buscar peça pelo nome</span>
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar peça pelo nome"
-            className="h-11 w-full rounded-sm border border-border bg-card pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-accent"
-          />
-        </label>
+      {types.length > 1 ? (
+        <ul
+          className="rolar -mx-5 flex gap-6 border-b border-border px-5 md:mx-0 md:px-0"
+          aria-label="Tipo de peça"
+        >
+          {tab("", "Tudo")}
+          {types.map((type) => tab(type, type))}
+        </ul>
+      ) : null}
 
-        {hasFilters ? (
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {categories.length > 1 ? (
-              <FilterGroup legend="Categoria">
-                <Chip active={category === null} onClick={() => setCategory(null)}>
-                  Todas
-                </Chip>
-                {categories.map((c) => (
-                  <Chip key={c} active={category === c} onClick={() => setCategory(c)}>
-                    {c}
-                  </Chip>
-                ))}
-              </FilterGroup>
-            ) : null}
-
-            {sizes.length > 0 ? (
-              <FilterGroup legend="Tamanho">
-                <Chip active={size === null} onClick={() => setSize(null)}>
-                  Todos
-                </Chip>
-                {sizes.map((s) => (
-                  <Chip key={s} active={size === s} onClick={() => setSize(s)}>
-                    {s}
-                  </Chip>
-                ))}
-              </FilterGroup>
-            ) : null}
-
-            {ageFilterVisible ? (
-              <FilterGroup legend="Faixa etária">
-                <Chip active={age === null} onClick={() => setAge(null)}>
-                  Todas
-                </Chip>
-                {ages.map((a) => (
-                  <Chip key={a} active={age === a} onClick={() => setAge(a)}>
-                    {a}
-                  </Chip>
-                ))}
-              </FilterGroup>
-            ) : null}
-
-            {colors.length > 1 ? (
-              <FilterGroup legend="Cor">
-                <Chip active={color === null} onClick={() => setColor(null)}>
-                  Todas
-                </Chip>
-                {colors.map((c) => (
-                  <Chip key={c} active={color === c} onClick={() => setColor(c)}>
-                    {c}
-                  </Chip>
-                ))}
-              </FilterGroup>
-            ) : null}
-
-            {priceRanges.length > 1 ? (
-              <FilterGroup legend="Preço">
-                <Chip active={price === null} onClick={() => setPrice(null)}>
-                  Todos
-                </Chip>
-                {priceRanges.map((r) => (
-                  <Chip key={r.id} active={price === r.id} onClick={() => setPrice(r.id)}>
-                    {r.label}
-                  </Chip>
-                ))}
-              </FilterGroup>
-            ) : null}
-
-            {hasNew ? (
-              <FilterGroup legend="Novidades">
-                <Chip active={onlyNew} onClick={() => setOnlyNew((v) => !v)}>
-                  Só novidades
-                </Chip>
-              </FilterGroup>
-            ) : null}
+      <div className="flex items-center gap-4 py-4">
+        {sizes.length > 0 ? (
+          <div className="rolar -ml-5 flex min-w-0 flex-1 items-center gap-2 pl-5 md:ml-0 md:pl-0">
+            <span className="shrink-0 pr-1 font-medium" id="rotulo-tamanho">
+              Seu tamanho
+            </span>
+            <ul className="flex gap-2" aria-labelledby="rotulo-tamanho">
+              {sizes.map((size) => (
+                <li key={size}>
+                  <button
+                    type="button"
+                    aria-pressed={filters.tamanho === size}
+                    onClick={() => change({ tamanho: filters.tamanho === size ? "" : size })}
+                    className={cn(
+                      "h-11 min-w-11 rounded-full border px-3 transition-[background-color,color,border-color,transform] active:scale-90",
+                      filters.tamanho === size
+                        ? "border-primary bg-primary font-semibold text-white"
+                        : "border-border bg-card hover:border-primary",
+                    )}
+                  >
+                    {size}
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
+        ) : (
+          <span className="flex-1" />
+        )}
+        <Button variant="outline" size="sm" className="shrink-0" onClick={() => setPanel(true)}>
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          <span className="max-sm:sr-only">Cor, preço e ordem</span>
+        </Button>
+      </div>
+
+      <div className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
+        <p role="status" className="text-muted-foreground">
+          {shown.length === 1 ? "1 peça" : `${shown.length} peças`}
+        </p>
+        {applied.map((filter) => (
+          <button
+            key={filter.key}
+            type="button"
+            onClick={() => change({ [filter.key]: "" })}
+            aria-label={`Tirar o filtro ${filter.label}`}
+            className="chegar flex min-h-11 items-center gap-2 rounded-full bg-secondary pl-4 pr-3 text-[0.9375rem] transition-colors hover:bg-border"
+          >
+            {filter.label}
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        ))}
+        {applied.length > 1 ? (
+          <button
+            type="button"
+            onClick={clear}
+            className="min-h-11 px-1 font-medium text-primary underline underline-offset-4"
+          >
+            Limpar tudo
+          </button>
         ) : null}
       </div>
 
-      <p className="mt-6 text-xs text-muted-foreground" role="status">
-        {filtered.length} {filtered.length === 1 ? "peça encontrada" : "peças encontradas"}
-      </p>
-
-      {filtered.length === 0 ? (
+      {shown.length === 0 ? (
         <div className="mt-6">
           <EmptyState
-            title="Nenhuma peça encontrada"
-            text="Tente outra busca ou fale conosco pelo WhatsApp — a loja tem muito mais peças do que conseguimos mostrar aqui."
+            title="Não achamos essa peça no site"
+            text="A loja tem muito mais do que aparece aqui. Pergunte pelo WhatsApp, ou tire um filtro para ver outras peças."
+            message={`Olá! Procurei ${filters.busca ? `“${filters.busca}”` : "uma peça"}${filters.tamanho ? `, tamanho ${filters.tamanho},` : ""} no site da Mora Moda e não achei. Vocês têm na loja?`}
           />
         </div>
       ) : (
         <>
-          <ul className="mt-6 grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
-            {filtered.map((p, i) => (
-              <Reveal as="li" key={p.id} delay={(i % 4) * 70}>
+          <h2 className="sr-only">Peças</h2>
+          <ul
+            ref={grid}
+            className="mt-4 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4"
+          >
+            {shown.map((p) => (
+              <li key={p.id} data-slug={p.slug}>
                 <ProductCard product={p} />
-              </Reveal>
+              </li>
             ))}
           </ul>
-          <p className="mt-8 text-xs text-muted-foreground">{PRICE_DISCLAIMER}</p>
         </>
       )}
+      <p className="mt-12 max-w-2xl text-sm text-muted-foreground">{PRICE_DISCLAIMER}</p>
+
+      <Dialog open={panel} onClose={() => setPanel(false)} side="direita" title="Filtrar e ordenar">
+        <div className="flex h-full flex-col">
+          <DialogHeader title="Filtrar e ordenar" onClose={() => setPanel(false)} />
+          <div className="flex-1 space-y-8 overflow-y-auto px-6 py-4">
+            <Choices
+              legend="Mostrar primeiro"
+              options={ORDERS.map((o) => o.label)}
+              value={ORDERS.find((o) => o.id === (filters.ordem ?? ""))?.label ?? ORDERS[0].label}
+              onChange={(label) =>
+                change({ ordem: ORDERS.find((o) => o.label === label)?.id ?? "" })
+              }
+            />
+            {prices.length > 1 ? (
+              <Choices
+                legend="Preço"
+                options={prices.map((p) => p.label)}
+                value={prices.find((p) => p.id === filters.preco)?.label ?? ""}
+                onChange={(label) =>
+                  change({ preco: prices.find((p) => p.label === label)?.id ?? "" })
+                }
+              />
+            ) : null}
+            {colors.length > 1 ? (
+              <Choices
+                legend="Cor"
+                options={colors}
+                value={filters.cor ?? ""}
+                onChange={(cor) => change({ cor })}
+              />
+            ) : null}
+          </div>
+          <div className="border-t border-border p-6">
+            <Button size="lg" className="w-full" onClick={() => setPanel(false)}>
+              {shown.length === 1 ? "Ver 1 peça" : `Ver ${shown.length} peças`}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

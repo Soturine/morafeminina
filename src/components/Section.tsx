@@ -10,17 +10,12 @@ export function Section({
   children: ReactNode;
   className?: string;
   id?: string;
-  tone?: "default" | "muted" | "sand";
+  tone?: "default" | "lilas";
 }) {
   return (
     <section
       id={id}
-      className={cn(
-        "py-16 md:py-24",
-        tone === "muted" && "bg-muted",
-        tone === "sand" && "bg-secondary",
-        className,
-      )}
+      className={cn("py-14 md:py-20", tone === "lilas" && "bg-secondary", className)}
     >
       <div className="shell">{children}</div>
     </section>
@@ -28,29 +23,29 @@ export function Section({
 }
 
 export function SectionHeading({
-  eyebrow,
   title,
   description,
-  align = "left",
   as: Tag = "h2",
 }: {
-  eyebrow?: string;
   title: string;
   description?: string;
-  align?: "left" | "center";
   as?: "h1" | "h2";
 }) {
   return (
-    <header className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
-      {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-      <Tag className="mt-3 text-balance text-3xl leading-tight md:text-4xl">{title}</Tag>
-      <span className={cn("rule-accent mt-5", align === "center" && "mx-auto")} aria-hidden="true" />
+    <header className="max-w-2xl">
+      <Tag
+        className={cn(
+          "text-balance leading-[1.1]",
+          Tag === "h1" ? "text-4xl md:text-6xl" : "text-3xl md:text-[2.75rem]",
+        )}
+      >
+        {title}
+      </Tag>
       {description ? (
-        <p className="mt-4 text-pretty text-base leading-relaxed text-muted-foreground">
+        <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
           {description}
         </p>
       ) : null}
     </header>
-
   );
 }

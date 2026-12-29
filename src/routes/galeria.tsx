@@ -25,14 +25,10 @@ function GaleriaPage() {
   return (
     <>
       <PhotoGallery
-        headingAs="h1"
-        eyebrow="Galeria"
-        title="Fotos reais da loja"
-        description="Um passeio pela Mora Moda: araras de moda feminina, seção infantil, enxoval e acessórios. Clique em uma foto para ampliar."
-        initialCount={12}
-        step={24}
+        title="A loja por dentro"
+        description="Fotos de verdade da Mora Moda, na Cidade Salvador, em Jacareí. Toque para ampliar."
       />
-      <InstagramSection initialCount={3} />
+      <InstagramSection />
     </>
   );
 }

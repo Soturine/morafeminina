@@ -9,7 +9,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { productsQuery } from "@/features/catalog/queries";
 import { departmentBySlug } from "@/infrastructure/catalog/taxonomy";
 import { Catalog } from "@/components/Catalog";
-import { EmptyState } from "@/components/EmptyState";
 import { Section, SectionHeading } from "@/components/Section";
 import { track } from "@/lib/analytics";
 
@@ -28,25 +27,14 @@ export function DepartmentCatalog({ slug }: { slug: string }) {
   const title = department?.name ?? "Catálogo";
 
   return (
-    <Section>
+    <Section className="pt-10 md:pt-14">
       <SectionHeading
-        eyebrow="Catálogo"
         as="h1"
         title={title}
-        description={
-          department?.description ??
-          "Peças disponíveis na loja. Confirme tamanhos e disponibilidade pelo WhatsApp."
-        }
+        {...(department?.description ? { description: department.description } : {})}
       />
-      <div className="mt-10">
-        {products.length === 0 ? (
-          <EmptyState
-            title={`Ainda não há peças de ${title} publicadas aqui`}
-            text="A loja tem muito mais do que conseguimos mostrar no site. Fale conosco pelo WhatsApp para ver o que está disponível."
-          />
-        ) : (
-          <Catalog products={products} />
-        )}
+      <div className="mt-8">
+        <Catalog products={products} />
       </div>
     </Section>
   );
