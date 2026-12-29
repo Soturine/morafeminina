@@ -3,7 +3,6 @@ import { storePhotos } from "@/data/store-photos";
 import { SmartImage } from "@/components/SmartImage";
 import { site } from "@/data/site";
 import { Section, SectionHeading } from "@/components/Section";
-import { Highlights } from "@/components/Highlights";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { ButtonLink } from "@/components/Button";
 
@@ -26,74 +25,47 @@ export const Route = createFileRoute("/sobre")({
   component: SobrePage,
 });
 
-/**
- * Substitua as imagens abaixo pelas fotos reais da loja (fachada, interior,
- * araras, equipe) mantendo as mesmas proporções.
- */
-const gallery = [
-  storePhotos.interiorAraras,
-  storePhotos.femininoVestidos,
-  storePhotos.interiorInfantil,
-  storePhotos.enxovalPrateleiras,
-];
-
 function SobrePage() {
   return (
-    <>
-      <Section>
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <SectionHeading eyebrow="Sobre a Mora Moda" as="h1" title={site.about.title} />
-            <p className="mt-5 text-pretty text-base leading-relaxed text-muted-foreground">
-              {site.about.text}
-            </p>
-            <p className="mt-4 text-pretty text-base leading-relaxed text-muted-foreground">
+    <Section className="pt-10 md:pt-14">
+      <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+        <div>
+          <SectionHeading as="h1" title={site.about.title} />
+          <div className="mt-6 max-w-xl space-y-5 text-pretty text-lg leading-relaxed">
+            <p>{site.about.text}</p>
+            <p>
               A loja fica na Cidade Salvador, em Jacareí, e atende quem prefere comprar
               pessoalmente, retirar o pedido ou consultar a possibilidade de entrega.
             </p>
-            {site.institutional.story ? (
-              <p className="mt-4 text-pretty text-base leading-relaxed text-muted-foreground">
-                {site.institutional.story}
-              </p>
-            ) : null}
-
-            <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink to="/contato" variant="primary" size="md">
-                Ver localização
-              </ButtonLink>
-              <WhatsAppLink variant="outline" size="md" context="sobre">
-                Falar no WhatsApp
-              </WhatsAppLink>
-            </div>
+            {site.institutional.story ? <p>{site.institutional.story}</p> : null}
           </div>
-
-          <SmartImage
-            src={storePhotos.fachada.src}
-            alt={storePhotos.fachada.alt}
-            width={storePhotos.fachada.width}
-            height={storePhotos.fachada.height}
-            className="aspect-3/4"
-          />
+          <div className="mt-9 flex flex-wrap gap-3">
+            <ButtonLink to="/contato">Ver como chegar</ButtonLink>
+            <WhatsAppLink variant="outline" size="md" context="sobre">
+              Falar no WhatsApp
+            </WhatsAppLink>
+          </div>
         </div>
-      </Section>
-
-      <Section tone="default" className="pt-0">
-        <ul className="grid gap-5 sm:grid-cols-2">
-          {gallery.map((item) => (
-            <li key={item.id}>
-              <SmartImage
-                src={item.src}
-                alt={item.alt}
-                width={item.width}
-                height={item.height}
-                className="aspect-4/3"
-              />
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Highlights />
-    </>
+        <SmartImage
+          src={storePhotos.fachada.src}
+          alt={storePhotos.fachada.alt}
+          focus="50% 40%"
+          eager
+          className="aspect-4/5"
+        />
+      </div>
+      <ul className="mt-14 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4">
+        {[
+          storePhotos.interiorAraras,
+          storePhotos.femininoVestidos,
+          storePhotos.infantilFesta,
+          storePhotos.manequimLook,
+        ].map((photo) => (
+          <li key={photo.id}>
+            <SmartImage src={photo.src} alt={photo.alt} className="aspect-3/4" />
+          </li>
+        ))}
+      </ul>
+    </Section>
   );
 }

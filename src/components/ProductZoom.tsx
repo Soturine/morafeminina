@@ -43,9 +43,7 @@ export function ProductZoom({
     const clamped = clamp(next, MIN_ZOOM, MAX_ZOOM);
     const k = clamped / z;
     const newOffset =
-      clamped === MIN_ZOOM
-        ? { x: 0, y: 0 }
-        : { x: px - (px - o.x) * k, y: py - (py - o.y) * k };
+      clamped === MIN_ZOOM ? { x: 0, y: 0 } : { x: px - (px - o.x) * k, y: py - (py - o.y) * k };
     setZoom(clamped);
     setOffset(newOffset);
   }, []);

@@ -35,7 +35,8 @@ export const site = {
 
   /** Links externos. Deixe string vazia para ocultar o link na interface. */
   links: {
-    facebook: "https://www.facebook.com/",
+    /** O endereço antigo levava à página inicial do Facebook, não à da loja. */
+    facebook: "" as string,
     instagram: "https://www.instagram.com/mora.feminina/",
     /** Perfil oficial no Google Maps. */
     googleProfile:
@@ -83,31 +84,6 @@ export const site = {
   },
 } as const;
 
-export type Highlight = { title: string; text: string; icon: "sparkles" | "tag" | "heart" | "bag" };
-
-export const highlights: Highlight[] = [
-  {
-    title: "Variedade",
-    text: "Moda feminina e infantil em um só lugar.",
-    icon: "sparkles",
-  },
-  {
-    title: "Bom custo-benefício",
-    text: "Peças bonitas e de qualidade com preços acessíveis.",
-    icon: "tag",
-  },
-  {
-    title: "Atendimento próximo",
-    text: "Atendimento pessoal para ajudar cada cliente a encontrar o que procura.",
-    icon: "heart",
-  },
-  {
-    title: "Compre como preferir",
-    text: "Compre na loja, retire seu pedido ou consulte possibilidade de entrega.",
-    icon: "bag",
-  },
-];
-
 export type Testimonial = { text: string };
 
 /** Depoimentos reais informados pela loja. Não adicionar avaliações fictícias. */
@@ -120,13 +96,3 @@ export const testimonials: Testimonial[] = [
   },
   { text: "Maravilhosas roupas, qualidade ótima, atendimento excelente." },
 ];
-
-export const navigation = [
-  { label: "Início", to: "/" },
-  { label: "Feminino", to: "/feminino" },
-  { label: "Infantil", to: "/infantil" },
-  { label: "Novidades", to: "/novidades" },
-  { label: "Galeria", to: "/galeria" },
-  { label: "Sobre", to: "/sobre" },
-  { label: "Localização", to: "/contato" },
-] as const;

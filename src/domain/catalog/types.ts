@@ -25,6 +25,8 @@ export type ProductImage = {
   position: number;
   width?: number;
   height?: number;
+  /** Parte da foto que não pode ser cortada, no formato de `object-position`. */
+  focus?: string;
   role?: "primary" | "gallery" | "detail" | "variant";
 };
 

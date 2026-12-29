@@ -1,23 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MapPin } from "lucide-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { demoPhotos } from "@/data/demo-photos";
 import { storePhotos } from "@/data/store-photos";
+import { newProductsQuery, departmentsQuery } from "@/features/catalog/queries";
+import { toProductViews } from "@/features/catalog/view-model";
 import { SmartImage } from "@/components/SmartImage";
-import { site } from "@/data/site";
-import { featuredProductsQuery, bestSellersQuery } from "@/features/catalog/queries";
-import { PRICE_DISCLAIMER, toProductViews } from "@/features/catalog/view-model";
 import { ButtonLink } from "@/components/Button";
-import { WhatsAppLink } from "@/components/WhatsAppLink";
-import { CategoryGrid } from "@/components/CategoryGrid";
-import { Highlights } from "@/components/Highlights";
+import { Rack } from "@/components/Rack";
 import { Reviews } from "@/components/Reviews";
 import { StoreSection } from "@/components/StoreSection";
-import { InstagramSection } from "@/components/InstagramSection";
-import { PhotoGallery } from "@/components/PhotoGallery";
-import { ProductCard } from "@/components/ProductCard";
-import { EmptyState } from "@/components/EmptyState";
 import { Section, SectionHeading } from "@/components/Section";
-import { Reveal } from "@/components/Reveal";
+import { cn } from "@/lib/utils";
 
 const title = "Mora Moda Feminina e Infantil | Moda em Jacareí";
 const description =
@@ -25,8 +18,8 @@ const description =
 
 export const Route = createFileRoute("/")({
   loader: ({ context }) => {
-    context.queryClient.ensureQueryData(featuredProductsQuery(8));
-    context.queryClient.ensureQueryData(bestSellersQuery(4));
+    context.queryClient.ensureQueryData(newProductsQuery({ limit: 12 }));
+    context.queryClient.ensureQueryData(departmentsQuery());
   },
   head: () => ({
     meta: [
@@ -42,173 +35,145 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-
 function Hero() {
   return (
-    <section className="surface-sand relative overflow-hidden border-b border-border">
-      <div className="shell grid items-center gap-10 py-12 md:py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-24">
-        <div className="fade-up max-w-xl">
-          <p className="eyebrow flex items-center gap-2">
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            Loja física em Jacareí - SP
-          </p>
-          <h1 className="mt-5 text-balance text-4xl leading-[1.05] md:text-6xl lg:text-[4.25rem]">
-            Moda para viver <em className="not-italic text-accent">todos</em> os seus momentos.
-          </h1>
-          <p className="mt-5 max-w-md text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
-            Moda feminina e infantil com variedade, qualidade e preços que combinam com você.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink to="/feminino" variant="primary" size="lg">
-              Ver coleção
-            </ButtonLink>
-            <WhatsAppLink variant="outline" size="lg" context="hero">
-              Falar no WhatsApp
-            </WhatsAppLink>
-          </div>
-
-          <dl className="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-border pt-6">
-            {[
-              { k: "5,0 ★", v: "no Google" },
-              { k: "Feminino", v: "e infantil" },
-              { k: "Retirada", v: "na loja" },
-            ].map((item) => (
-              <div key={item.k}>
-                <dt className="font-display text-xl leading-none">{item.k}</dt>
-                <dd className="mt-1 text-xs text-muted-foreground">{item.v}</dd>
-              </div>
-            ))}
-          </dl>
+    <section className="grid bg-primary text-white lg:min-h-[min(44rem,calc(100svh-7.5rem))] lg:grid-cols-[1.05fr_1fr]">
+      <div className="flex flex-col justify-center px-5 py-12 md:px-8 lg:py-20 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-16">
+        <h1 className="max-w-[11ch] text-balance text-[clamp(2.75rem,6.2vw,5.5rem)] leading-[1.02]">
+          Moda para viver todos os seus momentos
+        </h1>
+        <p className="mt-6 max-w-md text-pretty text-lg leading-relaxed text-white/85 lg:text-xl">
+          Roupa feminina e infantil, de Jacareí. Escolha aqui, confirme pelo WhatsApp e busque na
+          loja.
+        </p>
+        <div className="mt-9 flex flex-wrap gap-3">
+          <ButtonLink to="/feminino" variant="claro" size="lg">
+            Ver roupas femininas
+          </ButtonLink>
+          <ButtonLink to="/infantil" variant="contorno" size="lg">
+            Ver infantil
+          </ButtonLink>
         </div>
-
-        <div className="relative">
-          <SmartImage
-            src="/__l5e/assets-v1/c73060c5-793c-4ee4-bfc7-b58fdcce5e85/hero-modelo.jpg"
-            alt="Modelo com vestido de linho em ambiente claro e sofisticado"
-            width={1008}
-            height={1264}
-            eager
-            className="frame aspect-4/5 lg:aspect-4/5"
-          />
-          <SmartImage
-            src={storePhotos.vitrineManequins.src}
-            alt={storePhotos.vitrineManequins.alt}
-            className="frame absolute -bottom-6 -left-6 hidden aspect-3/4 w-40 border-4 border-background lg:block xl:w-48"
-          />
-        </div>
+      </div>
+      <div className="hero-foto min-h-[24rem] overflow-hidden max-lg:-order-1 max-lg:aspect-5/4 max-lg:min-h-0">
+        <SmartImage
+          src={demoPhotos.camisaAmarela.src}
+          alt={demoPhotos.camisaAmarela.alt}
+          focus="66% 30%"
+          eager
+          className="h-full w-full"
+        />
       </div>
     </section>
   );
 }
 
-function Featured() {
-  const { data } = useSuspenseQuery(featuredProductsQuery(8));
-  const featured = toProductViews(data);
+/** Foto de cada departamento; departamento novo aparece mesmo sem foto própria. */
+const DEPARTMENT_PHOTOS: Record<string, { src: string; alt: string; focus?: string }> = {
+  feminino: demoPhotos.arara,
+  infantil: storePhotos.infantilFesta,
+  bebe: storePhotos.infantilBodies,
+  enxoval: storePhotos.enxovalPrateleiras,
+  acessorios: demoPhotos.bolsaFlorida,
+};
 
+function Departments() {
+  const { data } = useSuspenseQuery(departmentsQuery());
   return (
-    <Section tone="default">
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <SectionHeading
-          eyebrow="Seleção da loja"
-          title="Destaques da loja"
-          description="Uma amostra do que você encontra nas araras. Fale com a gente para conhecer todas as peças disponíveis."
-        />
-        <Link
-          to="/novidades"
-          className="link-underline text-[0.75rem] uppercase tracking-[0.16em] text-foreground"
-        >
-          Ver novidades
-        </Link>
-      </div>
-
-      {featured.length === 0 ? (
-        <div className="mt-10">
-          <EmptyState />
-        </div>
-      ) : (
-        <>
-          <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4">
-            {featured.map((product, i) => (
-              <Reveal as="li" key={product.id} delay={i * 80}>
-                <ProductCard product={product} />
-              </Reveal>
-            ))}
-          </ul>
-          <p className="mt-6 text-xs text-muted-foreground">{PRICE_DISCLAIMER}</p>
-        </>
-      )}
-    </Section>
-  );
-}
-
-/**
- * Mais vendidos só aparece quando existirem dados reais de venda (Mora Core).
- * Sem eles, o repositório devolve lista vazia e a seção não é renderizada.
- */
-function BestSellers() {
-  const { data } = useSuspenseQuery(bestSellersQuery(4));
-  const items = toProductViews(data);
-  if (items.length === 0) return null;
-
-  return (
-    <Section tone="sand">
-      <SectionHeading
-        eyebrow="Preferidos da loja"
-        title="Mais vendidos"
-        description="As peças que mais saem das araras da Mora."
-      />
-      <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4">
-        {items.map((product, i) => (
-          <Reveal as="li" key={product.id} delay={i * 80}>
-            <ProductCard product={product} />
-          </Reveal>
-        ))}
+    <Section>
+      <SectionHeading title="Para quem é a roupa?" />
+      <ul className="mt-10 grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4 lg:grid-rows-2">
+        {data.map((department, i) => {
+          const photo = DEPARTMENT_PHOTOS[department.slug] ?? demoPhotos.arara;
+          return (
+            <li
+              key={department.id}
+              className={cn(
+                "min-w-0",
+                i === 0 && "col-span-2 row-span-2",
+                // Sobrou um lugar na última fileira: a última foto ocupa os dois.
+                i > 0 && i === data.length - 1 && data.length % 2 === 0 && "col-span-2",
+              )}
+            >
+              <Link
+                to="/catalogo/$slug"
+                params={{ slug: department.slug }}
+                className={cn(
+                  "group relative block h-full overflow-hidden",
+                  i === 0 ? "aspect-4/5 lg:aspect-auto" : "h-64 md:h-80",
+                )}
+              >
+                <SmartImage
+                  src={photo.src}
+                  alt=""
+                  focus={photo.focus}
+                  className="absolute inset-0"
+                  imgClassName="transition-transform duration-1000 ease-out group-hover:scale-105"
+                />
+                <span
+                  className={cn(
+                    "absolute bottom-0 left-0 bg-background pr-6 pt-3 font-display leading-none transition-[padding] duration-300 ease-out group-hover:pr-10",
+                    i === 0 ? "text-4xl md:text-6xl" : "text-2xl md:text-3xl",
+                  )}
+                >
+                  {department.name}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </Section>
   );
 }
 
+const STEPS = [
+  {
+    title: "Escolha as peças",
+    text: "Toque no botão de mais e diga o seu tamanho. Não sabe? A loja ajuda.",
+  },
+  {
+    title: "Mande pelo WhatsApp",
+    text: "Vai uma mensagem só, já escrita, com tudo o que você escolheu.",
+  },
+  {
+    title: "Busque na loja",
+    text: "A loja confirma o preço e separa para você. Ou combine a entrega.",
+  },
+];
 
-
-
-function AboutTeaser() {
+function HowItWorks() {
   return (
-    <Section tone="default">
-      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <SmartImage
-          src={storePhotos.interiorLoja.src}
-          alt={storePhotos.interiorLoja.alt}
-          width={storePhotos.interiorLoja.width}
-          height={storePhotos.interiorLoja.height}
-          className="aspect-4/3"
-        />
-        <div>
-          <SectionHeading eyebrow="Sobre a Mora Moda" title={site.about.title} />
-          <p className="mt-5 text-pretty text-base leading-relaxed text-muted-foreground">
-            {site.about.text}
-          </p>
-          <ButtonLink to="/sobre" variant="outline" size="md" className="mt-8">
-            Conhecer a loja
-          </ButtonLink>
-        </div>
-      </div>
+    <Section tone="lilas">
+      <SectionHeading title="Como comprar" />
+      <ol className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
+        {STEPS.map((step, i) => (
+          <li key={step.title} className="grid grid-cols-[3.25rem_1fr] gap-x-4 md:block">
+            <span aria-hidden="true" className="font-display text-6xl leading-[0.85] text-primary">
+              {i + 1}
+            </span>
+            <div className="md:mt-6">
+              <h3 className="text-xl font-semibold">{step.title}</h3>
+              <p className="mt-1.5 max-w-xs text-pretty text-muted-foreground">{step.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </Section>
   );
 }
 
 function Index() {
+  const { data } = useSuspenseQuery(newProductsQuery({ limit: 12 }));
   return (
     <>
       <Hero />
-      <CategoryGrid />
-      <Featured />
-      <BestSellers />
-
-      <Highlights />
+      <section className="pt-14 md:pt-20" aria-label="Peças que chegaram agora">
+        <Rack products={toProductViews(data)} />
+      </section>
+      <Departments />
+      <HowItWorks />
       <Reviews />
-      <AboutTeaser />
-      <InstagramSection />
-      <PhotoGallery initialCount={8} showLoadMore={false} />
       <StoreSection />
     </>
   );

@@ -4,7 +4,7 @@
  * A UI não formata preço nem interpreta variantes sozinha: tudo passa por
  * aqui, então regras como "preço não verificado" ficam em um lugar só.
  */
-import { discountPercent, formatCents, fromCents } from "@/domain/catalog/money";
+import { formatCents, fromCents } from "@/domain/catalog/money";
 import type { Product } from "@/domain/catalog/types";
 import {
   categoryName as lookupCategoryName,
@@ -12,10 +12,7 @@ import {
 } from "@/infrastructure/catalog/static-catalog-repository";
 
 export const PRICE_DISCLAIMER =
-  "Preços e tamanhos são de referência e podem variar conforme o estoque da loja. Confirme a disponibilidade pelo WhatsApp.";
-
-export const DEMONSTRATION_NOTICE =
-  "Item de demonstração da vitrine: as fotos são reais da loja, mas preço, tamanhos e cores devem ser confirmados pelo WhatsApp.";
+  "Site em demonstração: preços, tamanhos e parte das fotos são exemplos. A loja confirma tudo pelo WhatsApp.";
 
 export type ProductView = {
   id: string;
@@ -24,14 +21,14 @@ export type ProductView = {
   categoryName?: string;
   departmentName?: string;
   image?: string;
-  imageLarge?: string;
+  imageFocus?: string;
   imageAlt: string;
   /** Valor em reais — usado apenas por filtros de faixa de preço. */
   priceValue?: number;
   priceLabel?: string;
+  priceCents?: number;
+  /** Só com preço confirmado pela loja: desconto de exemplo seria propaganda falsa. */
   originalPriceLabel?: string;
-  installmentsLabel?: string;
-  discount?: number;
   priceVerified: boolean;
   sizes: string[];
   colors: string[];
@@ -48,10 +45,6 @@ function uniqueAttribute(product: Product, key: "size" | "color"): string[] {
     if (value && !values.includes(value)) values.push(value);
   }
   return values;
-}
-
-export function installmentsLabel(amountCents: number, times = 3): string {
-  return `ou ${times}x de ${formatCents(Math.round(amountCents / times))} sem juros`;
 }
 
 export function toProductView(product: Product): ProductView {
@@ -79,18 +72,16 @@ export function toProductView(product: Product): ProductView {
 
   if (primary) {
     view.image = primary.src;
-    view.imageLarge = primary.srcLarge ?? primary.src;
+    if (primary.focus) view.imageFocus = primary.focus;
   }
   if (product.ageRange?.label) view.ageLabel = product.ageRange.label;
 
   if (current !== undefined) {
     view.priceValue = fromCents(current);
     view.priceLabel = formatCents(current);
-    view.installmentsLabel = installmentsLabel(current);
-    if (original !== undefined && original > current) {
+    view.priceCents = current;
+    if (pricing?.verified && original !== undefined && original > current) {
       view.originalPriceLabel = formatCents(original);
-      const percent = discountPercent(current, original);
-      if (percent) view.discount = percent;
     }
   }
 

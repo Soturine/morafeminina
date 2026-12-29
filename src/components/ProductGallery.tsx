@@ -26,6 +26,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
       <div
         className="group relative flex-1"
         onMouseMove={(e) => {
+          if (!active.srcLarge) return;
           const rect = e.currentTarget.getBoundingClientRect();
           setLens({
             x: ((e.clientX - rect.left) / rect.width) * 100,
@@ -34,7 +35,15 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
         }}
         onMouseLeave={() => setLens(null)}
       >
-        <SmartImage src={active.src} alt={active.alt} className="frame aspect-4/5 w-full" eager />
+        <div data-foto-da-peca style={{ viewTransitionName: "peca" }}>
+          <SmartImage
+            src={active.src}
+            alt={active.alt}
+            focus={active.focus}
+            className="aspect-4/5 w-full"
+            eager
+          />
+        </div>
 
         {lens ? (
           <div
@@ -53,7 +62,7 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
           type="button"
           onClick={() => setZoomOpen(true)}
           aria-label={`Ampliar foto de ${name}`}
-          className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm transition-colors hover:bg-background"
+          className="absolute right-3 top-3 z-10 flex h-12 w-12 items-center justify-center rounded-full bg-card text-primary shadow-[0_4px_16px_rgb(36_26_51/0.2)] transition-transform active:scale-90"
         >
           <ZoomIn className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -78,8 +87,8 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
                 aria-label={`Ver foto ${i + 1} de ${images.length}`}
                 aria-current={i === index}
                 className={cn(
-                  "block w-full overflow-hidden rounded-sm border transition-colors",
-                  i === index ? "border-accent" : "border-border hover:border-primary/40",
+                  "block w-full overflow-hidden border-2 transition-colors",
+                  i === index ? "border-primary" : "border-transparent hover:border-primary/40",
                 )}
               >
                 <SmartImage src={image.src} alt={image.alt} className="aspect-4/5 w-full" />

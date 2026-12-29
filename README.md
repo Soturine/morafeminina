@@ -1,5 +1,18 @@
 # Moda Local Chic
 
+## Como o site está hoje (dezembro de 2026)
+
+O texto abaixo desta seção é o pedido original do site. O que vale agora:
+
+- **Comprar é um caminho só:** escolher o tamanho, pôr na sacola e mandar tudo em uma mensagem de WhatsApp. Não há pagamento no site.
+- **Peça sem foto não aparece.** As 51 fotos que vinham do Google Maps pararam de abrir e foram retiradas. As peças continuam em `src/data/products.ts` e voltam sozinhas quando ganharem `image`.
+- **Para trocar uma foto:** ponha o arquivo em `public/fotos/` e aponte `image: "/fotos/arquivo.webp"` na peça. `focus` diz que parte não pode ser cortada, como `"30% 50%"`.
+- **As fotos de `src/data/demo-photos.ts` são ilustrativas**, de uso livre ([autores](public/fotos/CREDITOS.md)). Não são peças da loja.
+- **Preços são exemplos.** Desconto e parcelamento só aparecem com preço confirmado pela loja.
+- **Cores e letras** ficam em `src/styles.css`. O roxo é o da fachada.
+- **Conferir:** `npm test`, `npm run lint` e `npm run build`.
+
+
 Crie um site completo, moderno, profissional e responsivo para uma loja física chamada Moda Moda Feminina, localizada em Jacareí - SP.
 
 Quero um resultado que pareça ter sido desenvolvido por uma agência profissional de moda, e não um template genérico ou um site com aparência de projeto gerado por IA.

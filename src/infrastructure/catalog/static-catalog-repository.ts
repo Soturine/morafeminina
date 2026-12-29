@@ -12,10 +12,7 @@
  *
  * Trocar para o Mora Core = criar outra implementação desta interface.
  */
-import {
-  products as legacyProducts,
-  type Product as LegacyProduct,
-} from "@/data/products";
+import { products as legacyProducts, type Product as LegacyProduct } from "@/data/products";
 import type {
   CatalogRepository,
   CategoryListOptions,
@@ -65,6 +62,7 @@ function imagesFor(legacy: LegacyProduct): ProductImage[] {
     role: "primary",
   };
   if (legacy.imageLarge) image.srcLarge = legacy.imageLarge;
+  if (legacy.focus) image.focus = legacy.focus;
   return [image];
 }
 
@@ -125,7 +123,8 @@ function adapt(legacy: LegacyProduct): Product {
     images: imagesFor(legacy),
     variants: variantsFor(legacy),
     dataStatus: "demonstration",
-    publishStatus: "published",
+    // Roupa sem foto não ajuda ninguém a escolher: volta sozinha quando ganhar uma.
+    publishStatus: legacy.image ? "published" : "draft",
     tags: legacy.isNew ? ["novidade"] : [],
   };
 
@@ -144,11 +143,13 @@ function adapt(legacy: LegacyProduct): Product {
 }
 
 const allProducts: Product[] = legacyProducts.map(adapt);
+const published = allProducts.filter((p) => p.publishStatus === "published");
 
 /** Categorias derivadas dos produtos existentes (nunca grupos vazios). */
 const allCategories: Category[] = (() => {
   const map = new Map<string, Category>();
   for (const legacy of legacyProducts) {
+    if (!legacy.image) continue;
     const departmentId = resolveDepartmentId(legacy.segment, legacy.category);
     const id = makeCategoryId(departmentId, legacy.category);
     if (map.has(id)) continue;
@@ -191,11 +192,11 @@ function matches(product: Product, filters: CatalogFilters): boolean {
 
 export class StaticCatalogRepository implements CatalogRepository {
   async getProductBySlug(slug: string): Promise<Product | null> {
-    return allProducts.find((p) => p.slug === slug) ?? null;
+    return published.find((p) => p.slug === slug) ?? null;
   }
 
   async getProductById(id: string): Promise<Product | null> {
-    return allProducts.find((p) => p.id === id) ?? null;
+    return published.find((p) => p.id === id) ?? null;
   }
 
   async listProducts(filters: CatalogFilters = {}): Promise<Product[]> {
@@ -216,7 +217,7 @@ export class StaticCatalogRepository implements CatalogRepository {
     return departments
       .filter((d) => {
         if (options.onlyVisible !== false && !(d.active && d.visibleOnWebsite)) return false;
-        return allProducts.some((p) => p.departmentId === d.id);
+        return published.some((p) => p.departmentId === d.id);
       })
       .sort((a, b) => a.sortOrder - b.sortOrder);
   }
@@ -226,14 +227,14 @@ export class StaticCatalogRepository implements CatalogRepository {
    * Nos dados atuais só existe a marcação legada, exposta como tag "novidade".
    */
   async listNewProducts(options: NewProductsOptions = {}): Promise<Product[]> {
-    const dated = allProducts
+    const dated = published
       .filter((p) => p.firstAvailableAt ?? p.publishedAt)
       .sort((a, b) =>
         (b.firstAvailableAt ?? b.publishedAt ?? "").localeCompare(
           a.firstAvailableAt ?? a.publishedAt ?? "",
         ),
       );
-    const tagged = allProducts.filter((p) => (p.tags ?? []).includes("novidade"));
+    const tagged = published.filter((p) => (p.tags ?? []).includes("novidade"));
     const list = (dated.length > 0 ? dated : tagged).filter((p) => {
       if (!options.departmentSlug) return true;
       const department = departments.find((d) => d.slug === options.departmentSlug);
@@ -243,8 +244,8 @@ export class StaticCatalogRepository implements CatalogRepository {
   }
 
   async listFeaturedProducts(options: FeaturedProductsOptions = {}): Promise<Product[]> {
-    const explicit = allProducts.filter((p) => p.featured);
-    const list = explicit.length > 0 ? explicit : allProducts;
+    const explicit = published.filter((p) => p.featured);
+    const list = explicit.length > 0 ? explicit : published;
     return list.slice(0, options.limit ?? 4);
   }
 
@@ -266,5 +267,5 @@ export function categoryName(categoryId?: string): string | undefined {
 
 /** Usado por sitemap/testes: todos os slugs de produto publicados. */
 export function allProductSlugs(): string[] {
-  return allProducts.map((p) => p.slug);
+  return published.map((p) => p.slug);
 }

@@ -1,15 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import { productQuery, productsQuery } from "@/features/catalog/queries";
-import {
-  DEMONSTRATION_NOTICE,
-  PRICE_DISCLAIMER,
-  toProductView,
-  toProductViews,
-} from "@/features/catalog/view-model";
-import { formatCents } from "@/domain/catalog/money";
+import { PRICE_DISCLAIMER, toProductView, toProductViews } from "@/features/catalog/view-model";
 import {
   getVariantAxes,
   imagesForVariant,
@@ -17,17 +11,25 @@ import {
   sanitizeSelection,
   type VariantSelection,
 } from "@/domain/catalog/variant-resolution";
+import { useBag } from "@/features/bag/bag-context";
+import { toBagItem } from "@/features/bag/to-bag-item";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductCard } from "@/components/ProductCard";
+import { Choices, HELP_ME } from "@/components/Choices";
+import { Measures } from "@/components/Measures";
 import { Section, SectionHeading } from "@/components/Section";
-import { Reveal } from "@/components/Reveal";
+import { Button, ButtonLink } from "@/components/Button";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { productMessage } from "@/lib/whatsapp";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/produto/$slug")({
   loader: async ({ params, context }) => {
-    const product = await context.queryClient.ensureQueryData(productQuery(params.slug));
+    const [product] = await Promise.all([
+      context.queryClient.ensureQueryData(productQuery(params.slug)),
+      context.queryClient.ensureQueryData(productsQuery()),
+    ]);
     if (!product) throw notFound();
     return { name: product.name, departmentId: product.departmentId };
   },
@@ -60,17 +62,14 @@ function ProductNotFound() {
     <Section>
       <SectionHeading
         as="h1"
-        eyebrow="Catálogo"
-        title="Peça não encontrada"
-        description="Essa peça saiu da vitrine ou o endereço mudou. Veja o catálogo completo ou fale conosco pelo WhatsApp."
+        title="Esta peça saiu do site"
+        description="Pode ter sido vendida ou o endereço mudou. Veja outras ou pergunte para a loja."
       />
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link to="/feminino" className="link-underline text-sm uppercase tracking-[0.14em]">
-          Moda feminina
-        </Link>
-        <Link to="/infantil" className="link-underline text-sm uppercase tracking-[0.14em]">
-          Moda infantil
-        </Link>
+        <ButtonLink to="/catalogo">Ver todas as peças</ButtonLink>
+        <WhatsAppLink variant="outline" size="md" context="peca_404">
+          Perguntar no WhatsApp
+        </WhatsAppLink>
       </div>
     </Section>
   );
@@ -81,8 +80,8 @@ function ProductError() {
     <Section>
       <SectionHeading
         as="h1"
-        title="Não foi possível carregar esta peça"
-        description="Tente novamente em instantes ou fale conosco pelo WhatsApp."
+        title="A peça não abriu"
+        description="Pode ser a internet. Atualize a página ou fale com a loja pelo WhatsApp."
       />
     </Section>
   );
@@ -90,184 +89,198 @@ function ProductError() {
 
 function ProductPage() {
   const { slug } = Route.useParams();
+  // Outra peça começa do zero, sem herdar o tamanho escolhido na anterior.
+  return <ProductDetails key={slug} slug={slug} />;
+}
+
+function ProductDetails({ slug }: { slug: string }) {
   const { data: product } = useSuspenseQuery(productQuery(slug));
+  const { add } = useBag();
   const [selection, setSelection] = useState<VariantSelection>({});
+  const [helpWithSize, setHelpWithSize] = useState(false);
+  const [missing, setMissing] = useState(0);
+  const [buttonGone, setButtonGone] = useState(false);
+  const gallery = useRef<HTMLDivElement>(null);
+  const sizes = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  // No celular o botão acompanha a rolagem depois que o principal sai da tela.
+  useEffect(() => {
+    if (!button.current) return;
+    const watch = new IntersectionObserver(([entry]) => {
+      setButtonGone(Boolean(entry && !entry.isIntersecting && entry.boundingClientRect.top < 0));
+    });
+    watch.observe(button.current);
+    return () => watch.disconnect();
+  }, []);
 
   if (!product) return <ProductNotFound />;
 
   const view = toProductView(product);
   const axes = getVariantAxes(product, selection);
-  const variant = resolveVariant(product, selection);
-  const images = imagesForVariant(product, variant);
+  const images = imagesForVariant(product, resolveVariant(product, selection));
+  const hasSizes = view.sizes.length > 0;
 
-  const selected = Object.entries(selection)
-    .filter(([, v]) => v)
-    .map(([, v]) => v)
-    .join(" / ");
+  const choose = (key: string, value: string) => {
+    if (key === "size") {
+      setMissing(0);
+      setHelpWithSize(value === HELP_ME);
+    }
+    setSelection((prev) =>
+      sanitizeSelection(product, { ...prev, [key]: value === HELP_ME ? undefined : value }, key),
+    );
+  };
 
-  const message = `Olá! Vi a peça ${product.name} no site da Mora Moda${
-    selected ? ` (${selected})` : ""
-  } e gostaria de saber mais sobre tamanhos, cores e disponibilidade.`;
-
-  const pricing = variant?.pricing ?? product.pricing;
-  const priceLabel = pricing?.currentPriceCents
-    ? formatCents(pricing.currentPriceCents)
-    : undefined;
+  const putInBag = () => {
+    if (hasSizes && !selection["size"] && !helpWithSize) {
+      setMissing((n) => n + 1);
+      sizes.current?.scrollIntoView({ block: "center" });
+      return;
+    }
+    add(
+      toBagItem(view, selection["size"] ?? "", selection["color"] ?? ""),
+      gallery.current?.querySelector("img"),
+    );
+    track("product_interest_click", { product: product.id });
+  };
 
   return (
     <>
-      <Section className="pb-0">
-        <nav aria-label="Você está aqui" className="mb-8">
-          <ol className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-            <li>
-              <Link to="/" className="hover:text-foreground">
-                Início
-              </Link>
-            </li>
-            <ChevronRight className="h-3 w-3" aria-hidden="true" />
-            <li>
-              <Link
-                to={product.audience === "feminino" ? "/feminino" : "/infantil"}
-                className="hover:text-foreground"
-              >
-                {view.departmentName ?? "Catálogo"}
-              </Link>
-            </li>
-            <ChevronRight className="h-3 w-3" aria-hidden="true" />
-            <li aria-current="page" className="text-foreground">
-              {product.name}
-            </li>
-          </ol>
-        </nav>
-
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-16">
+      <div className="shell grid grid-cols-[minmax(0,1fr)] gap-8 pb-16 pt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 lg:pt-10">
+        <div ref={gallery} className="max-lg:-mx-5 md:max-lg:mx-0">
           <ProductGallery images={images} name={product.name} />
-
-          <div className="lg:pt-4">
-            {view.categoryName ? <p className="eyebrow">{view.categoryName}</p> : null}
-            <h1 className="mt-3 text-balance text-3xl leading-tight md:text-4xl">{product.name}</h1>
-
-            <div className="mt-6">
-              {priceLabel ? (
-                <>
-                  <div className="flex flex-wrap items-baseline gap-3">
-                    {view.originalPriceLabel ? (
-                      <span className="text-sm text-muted-foreground line-through">
-                        {view.originalPriceLabel}
-                      </span>
-                    ) : null}
-                    <span className="font-display text-4xl leading-none">{priceLabel}</span>
-                  </div>
-                  {view.installmentsLabel ? (
-                    <p className="mt-2 text-sm text-muted-foreground">{view.installmentsLabel}</p>
-                  ) : null}
-                </>
-              ) : (
-                <p className="text-base text-muted-foreground">Consulte o preço pelo WhatsApp</p>
-              )}
-            </div>
-
-            {axes.length > 0 ? (
-              <div className="mt-8 space-y-6">
-                {axes.map((axis) => (
-                  <fieldset key={axis.key}>
-                    <legend className="eyebrow mb-3">{axis.label}</legend>
-                    <div className="flex flex-wrap gap-2">
-                      {axis.options.map((option) => {
-                        const active = selection[axis.key] === option.value;
-                        return (
-                          <button
-                            key={option.value}
-                            type="button"
-                            disabled={!option.available && !active}
-                            aria-pressed={active}
-                            onClick={() =>
-                              setSelection((prev) =>
-                                sanitizeSelection(
-                                  product,
-                                  { ...prev, [axis.key]: active ? undefined : option.value },
-                                  axis.key,
-                                ),
-                              )
-                            }
-                            className={cn(
-                              "h-10 rounded-full border px-4 text-xs uppercase tracking-[0.12em] transition-colors",
-                              active
-                                ? "border-primary bg-primary text-primary-foreground"
-                                : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
-                              !option.available && !active && "cursor-not-allowed opacity-40",
-                            )}
-                          >
-                            {option.value}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </fieldset>
-                ))}
-              </div>
-            ) : null}
-
-            {product.ageRange?.label ? (
-              <p className="mt-6 text-sm text-muted-foreground">
-                Faixa etária: {product.ageRange.label}
-              </p>
-            ) : null}
-
-            <div className="mt-8">
-              <WhatsAppLink
-                variant="primary"
-                size="lg"
-                className="w-full"
-                message={message}
-                context={product.id}
-                onClick={() => track("product_interest_click", { product: product.id })}
-              >
-                Falar no WhatsApp sobre esta peça
-              </WhatsAppLink>
-            </div>
-
-            {product.description ? (
-              <p className="mt-8 text-pretty text-base leading-relaxed text-muted-foreground">
-                {product.description}
-              </p>
-            ) : null}
-
-            <p className="mt-8 border-t border-border pt-6 text-xs leading-relaxed text-muted-foreground">
-              {view.isDemonstration ? DEMONSTRATION_NOTICE : PRICE_DISCLAIMER}
-            </p>
-          </div>
         </div>
-      </Section>
 
-      <Related slug={product.slug} categoryId={product.categoryId} />
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <nav aria-label="Você está em">
+            <ol className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+              <li>
+                <Link
+                  to={product.departmentId ? "/catalogo/$slug" : "/catalogo"}
+                  params={{ slug: product.departmentId?.replace("dep-", "") ?? "" }}
+                  className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                >
+                  {view.departmentName ?? "Todas as peças"}
+                </Link>
+              </li>
+              {view.categoryName ? (
+                <>
+                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <li>{view.categoryName}</li>
+                </>
+              ) : null}
+            </ol>
+          </nav>
+
+          <h1 className="text-balance text-4xl leading-[1.08] md:text-5xl">{product.name}</h1>
+          <p className="mt-4 text-2xl font-semibold">
+            {view.originalPriceLabel ? (
+              <s className="mr-3 text-lg font-normal text-muted-foreground">
+                {view.originalPriceLabel}
+              </s>
+            ) : null}
+            {view.priceLabel ?? "Consulte o preço"}
+          </p>
+          {product.ageRange?.label ? (
+            <p className="mt-2 text-muted-foreground">De {product.ageRange.label}</p>
+          ) : null}
+
+          <div className="mt-8 space-y-7">
+            {axes.map((axis) =>
+              axis.key === "color" && axis.options.length === 1 ? (
+                <p key={axis.key}>
+                  <span className="font-semibold">Cor</span>{" "}
+                  <span className="text-muted-foreground">{axis.options[0]?.value}</span>
+                </p>
+              ) : (
+                <div key={axis.key} ref={axis.key === "size" ? sizes : undefined}>
+                  <Choices
+                    // Trocar a chave faz o aviso balançar a cada nova tentativa.
+                    key={axis.key === "size" ? missing : 0}
+                    legend={axis.key === "size" ? "Qual é o seu tamanho?" : axis.label}
+                    options={axis.options.filter((o) => o.available).map((o) => o.value)}
+                    value={
+                      axis.key === "size" && helpWithSize ? HELP_ME : (selection[axis.key] ?? "")
+                    }
+                    onChange={(value) => choose(axis.key, value)}
+                    withHelp={axis.key === "size"}
+                    wrong={axis.key === "size" && missing > 0}
+                  />
+                  {axis.key === "size" ? <Measures product={product.name} /> : null}
+                </div>
+              ),
+            )}
+          </div>
+
+          <div className="mt-8 grid gap-3">
+            <Button ref={button} size="lg" onClick={putInBag}>
+              Colocar na sacola
+            </Button>
+            <WhatsAppLink
+              variant="outline"
+              size="md"
+              message={productMessage(product.name)}
+              context={product.id}
+            >
+              Perguntar sobre esta peça
+            </WhatsAppLink>
+          </div>
+
+          {product.description ? (
+            <p className="mt-8 text-pretty leading-relaxed">{product.description}</p>
+          ) : null}
+          <p className="mt-8 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
+            {PRICE_DISCLAIMER}
+          </p>
+        </div>
+      </div>
+
+      <Related
+        slug={product.slug}
+        {...(product.departmentId ? { departmentId: product.departmentId } : {})}
+      />
+
+      <div
+        inert={!buttonGone}
+        className={cn(
+          "fixed inset-x-0 bottom-0 z-30 flex items-center gap-4 border-t border-border bg-card px-5 py-3 transition-transform duration-300 lg:hidden",
+          !buttonGone && "translate-y-full",
+        )}
+      >
+        <p className="min-w-0 flex-1 truncate font-medium">{product.name}</p>
+        <Button size="sm" onClick={putInBag}>
+          Pôr na sacola
+        </Button>
+      </div>
     </>
   );
 }
 
-function Related({ slug, categoryId }: { slug: string; categoryId?: string | undefined }) {
+function Related({ slug, departmentId }: { slug: string; departmentId?: string }) {
   const { data: products } = useSuspenseQuery(
-    productsQuery(categoryId ? { categoryId } : {}),
+    productsQuery(departmentId ? { departmentSlug: departmentId.replace("dep-", "") } : {}),
   );
-  const related = useMemo(
-    () => toProductViews(products.filter((p) => p.slug !== slug).slice(0, 4)),
-    [products, slug],
-  );
+  const { data: everything } = useSuspenseQuery(productsQuery());
+  const related = useMemo(() => {
+    const here = products.find((p) => p.slug === slug)?.categoryId;
+    const near = [...products].sort(
+      (a, b) => Number(b.categoryId === here) - Number(a.categoryId === here),
+    );
+    return toProductViews(
+      [...new Set([...near, ...everything])].filter((p) => p.slug !== slug).slice(0, 4),
+    );
+  }, [products, everything, slug]);
 
   if (related.length === 0) return null;
 
   return (
-    <Section tone="sand">
-      <SectionHeading
-        eyebrow="Você também pode gostar"
-        title="Peças parecidas"
-        description="Outras peças da mesma categoria disponíveis na loja."
-      />
-      <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 lg:grid-cols-4">
-        {related.map((p, i) => (
-          <Reveal as="li" key={p.id} delay={i * 70}>
+    <Section tone="lilas">
+      <SectionHeading title="Combina com o que você viu" />
+      <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+        {related.map((p) => (
+          <li key={p.id}>
             <ProductCard product={p} />
-          </Reveal>
+          </li>
         ))}
       </ul>
     </Section>

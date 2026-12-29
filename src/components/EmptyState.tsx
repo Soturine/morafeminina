@@ -1,18 +1,25 @@
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 
 export function EmptyState({
-  title = "Novidades chegando por aqui",
-  text = "Fale conosco pelo WhatsApp para conhecer as peças disponíveis na loja.",
+  title = "As peças estão chegando por aqui",
+  text = "Enquanto isso, a loja mostra tudo o que tem pelo WhatsApp.",
+  message,
 }: {
   title?: string;
   text?: string;
+  message?: string;
 }) {
   return (
-    <div className="border border-dashed border-border bg-card px-6 py-14 text-center">
-      <h3 className="text-xl">{title}</h3>
-      <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{text}</p>
-      <WhatsAppLink variant="primary" size="sm" className="mt-6" context="empty_state">
-        Falar no WhatsApp
+    <div className="max-w-xl py-10">
+      <h2 className="text-2xl md:text-3xl">{title}</h2>
+      <p className="mt-3 text-muted-foreground">{text}</p>
+      <WhatsAppLink
+        size="md"
+        className="mt-6"
+        context="empty_state"
+        {...(message ? { message } : {})}
+      >
+        Perguntar no WhatsApp
       </WhatsAppLink>
     </div>
   );
