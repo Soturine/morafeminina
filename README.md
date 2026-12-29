@@ -37,7 +37,7 @@ O texto abaixo desta seção é o pedido original do site. O que vale agora:
 - **Para trocar uma foto:** ponha o arquivo em `public/fotos/` e aponte `image: "/fotos/arquivo.webp"` na peça. `focus` diz que parte não pode ser cortada, como `"30% 50%"`.
 - **As fotos de `src/data/demo-photos.ts` são ilustrativas**, de uso livre ([autores](public/fotos/CREDITOS.md)). Não são peças da loja.
 - **Preços são exemplos.** Desconto e parcelamento só aparecem com preço confirmado pela loja.
-- **Cores e letras** ficam em `src/styles.css`. O roxo é o da fachada.
+- **Cores e letras** ficam em `src/styles.css`. O roxo e o rosa são os do cartão da loja.
 - **Conferir:** `npm test`, `npm run lint` e `npm run build`.
 
 

@@ -55,7 +55,7 @@ export function Footer() {
               onClick={() => track("instagram_click")}
               className={link}
             >
-              Instagram da loja
+              @mora.feminina
             </a>
           ) : null}
         </address>

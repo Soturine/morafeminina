@@ -6,8 +6,8 @@
 
 /*
  * Sistema visual da Mora Moda Feminina e Infantil.
- * O roxo é o da fachada da loja, na R. Santo Ivo. Branco levemente lilás no
- * fundo, tinta roxo-escura no texto. Fotos em canto reto; botões arredondados.
+ * O roxo e o rosa são os do cartão da loja. Branco levemente rosado no fundo,
+ * tinta roxo-escura no texto. Fotos em canto reto; botões arredondados.
  * Cores só por estas variáveis, nunca escritas dentro dos componentes.
  */
 
@@ -63,30 +63,30 @@
 :root {
   --radius: 0.25rem;
 
-  --fachada: #4b2382;
-  --fachada-escura: #331459;
-  --lilas: #ece6f6;
+  --fachada: #6f1a78;
+  --fachada-escura: #470f50;
+  --lilas: #f8e1f2;
 
-  --background: #fbfafd;
-  --foreground: #241a33;
+  --background: #fffbfe;
+  --foreground: #2c1630;
 
   --card: #ffffff;
-  --card-foreground: #241a33;
+  --card-foreground: #2c1630;
   --popover: #ffffff;
-  --popover-foreground: #241a33;
+  --popover-foreground: #2c1630;
 
   --primary: var(--fachada);
   --primary-foreground: #ffffff;
   --secondary: var(--lilas);
-  --secondary-foreground: #241a33;
-  --muted: #f4f1f9;
+  --secondary-foreground: #2c1630;
+  --muted: #fbf0f8;
   --muted-foreground: #61576f;
   --accent: var(--fachada);
   --accent-foreground: #ffffff;
   --destructive: #a3243b;
   --destructive-foreground: #ffffff;
 
-  --border: #ddd6e8;
+  --border: #ecd3e6;
   --input: #a79bb8;
   --ring: var(--fachada);
 
