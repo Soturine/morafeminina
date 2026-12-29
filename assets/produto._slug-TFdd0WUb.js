@@ -1,0 +1,1 @@
+import{t as e}from"./produto._slug-CDNxO7Tx.js";export{e as notFoundComponent};

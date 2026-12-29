@@ -1,0 +1,1 @@
+import{a as e,n as t,t as n}from"./Section-Db6QCKLb.js";var r=e();function i(){return(0,r.jsx)(n,{children:(0,r.jsx)(t,{as:`h1`,title:`As peças não carregaram`,description:`Pode ser a internet. Atualize a página ou fale com a loja pelo WhatsApp.`})})}export{i as errorComponent};

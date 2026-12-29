@@ -1,0 +1,1 @@
+import{a as e}from"./Section-Db6QCKLb.js";import{t}from"./PhotoGallery-c8rTdASn.js";import{t as n}from"./InstagramSection-m2UxHZhJ.js";var r=e();function i(){return(0,r.jsxs)(r.Fragment,{children:[(0,r.jsx)(t,{title:`A loja por dentro`,description:`Fotos de verdade da Mora Moda, na Cidade Salvador, em Jacareí. Toque para ampliar.`}),(0,r.jsx)(n,{})]})}export{i as component};

@@ -1,0 +1,1 @@
+import{a as e,n as t,t as n}from"./Section-Db6QCKLb.js";import{r}from"./Button-DgLUe8ae.js";var i=e();function a(){return(0,i.jsxs)(n,{children:[(0,i.jsx)(t,{as:`h1`,title:`Não temos esta seção`,description:`Veja todas as peças que estão no site agora.`}),(0,i.jsx)(r,{to:`/catalogo`,className:`mt-8`,children:`Ver todas as peças`})]})}export{a as notFoundComponent};

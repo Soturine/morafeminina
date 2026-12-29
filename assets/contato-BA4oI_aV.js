@@ -1,0 +1,1 @@
+import{a as e}from"./Section-Db6QCKLb.js";import{t}from"./PhotoGallery-c8rTdASn.js";import{t as n}from"./StoreSection-maQoFhME.js";var r=e();function i(){return(0,r.jsxs)(r.Fragment,{children:[(0,r.jsx)(n,{as:`h1`,withMap:!0}),(0,r.jsx)(t,{headingAs:`h2`,title:`A loja por dentro`,initialCount:8})]})}export{i as component};
