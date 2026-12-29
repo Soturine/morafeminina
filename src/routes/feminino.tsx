@@ -10,8 +10,8 @@ const description =
   "Vestidos, blusas, conjuntos e calças femininas na Mora Moda, em Jacareí - SP. Veja as peças e fale no WhatsApp para tamanhos, cores e disponibilidade.";
 
 export const Route = createFileRoute("/feminino")({
-  loader: ({ context }) => {
-    context.queryClient.ensureQueryData(productsQuery(departmentFilters(SLUG)));
+  loader: async ({ context }) => {
+    await context.queryClient.prefetchQuery(productsQuery(departmentFilters(SLUG)));
   },
   head: () => ({
     meta: [

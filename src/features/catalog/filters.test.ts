@@ -10,6 +10,7 @@ const piece = (over: object) => ({
   priceVerified: false,
   sizes: [],
   colors: [],
+  options: [],
   isNew: false,
   isDemonstration: true,
   ...over,

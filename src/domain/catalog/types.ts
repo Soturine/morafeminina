@@ -88,6 +88,8 @@ export type Product = {
 
   departmentId?: string;
   categoryId?: string;
+  /** Quando a categoria vem de fora, o nome vem junto. */
+  categoryName?: string;
   subcategoryId?: string;
   audience?: Audience;
   ageRange?: AgeRange;
