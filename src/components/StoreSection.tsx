@@ -21,13 +21,13 @@ export function StoreSection({
     <section className="grid bg-secondary lg:grid-cols-2">
       <SmartImage
         src={storePhotos.fachada.src}
-        alt="Fachada roxa da Mora Moda, na esquina da R. Santo Ivo"
-        focus="50% 32%"
+        alt={storePhotos.fachada.alt}
+        focus="50% 45%"
         className="aspect-square lg:aspect-auto lg:h-full lg:min-h-[36rem]"
       />
       <div className="flex flex-col justify-center px-5 py-14 md:px-8 lg:px-20 lg:py-24">
         <Tag className="text-balance text-4xl leading-[1.08] md:text-6xl">
-          É a loja roxa da R. Santo Ivo
+          A loja roxa da R. Santo Ivo
         </Tag>
         <address className="mt-6 text-lg not-italic leading-relaxed">
           {site.address.street}, {site.address.district}
@@ -41,6 +41,7 @@ export function StoreSection({
                 {h.days}: {h.hours}
               </li>
             ))}
+            <li>Em feriado, confirme pelo WhatsApp.</li>
           </ul>
         ) : (
           <p className="mt-4 text-muted-foreground">
@@ -60,9 +61,9 @@ export function StoreSection({
             variant="outline"
             size="md"
             context="localizacao"
-            message="Olá! Vi o site da Mora Moda e quero ir à loja. Qual é o horário de hoje?"
+            message="Olá! Vi o site da Mora Moda e quero ir à loja."
           >
-            Perguntar o horário
+            Avisar que vou
           </WhatsAppLink>
         </div>
         {withMap ? (

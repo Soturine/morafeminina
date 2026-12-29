@@ -4,6 +4,7 @@ import { Menu, Search, ShoppingBag } from "lucide-react";
 import type { Category } from "@/domain/catalog/types";
 import { Dialog, DialogHeader } from "@/components/Dialog";
 import { Button } from "@/components/Button";
+import { Logo } from "@/components/Logo";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
 import { useBag } from "@/features/bag/bag-context";
 import { site } from "@/data/site";
@@ -96,11 +97,8 @@ export function Header({ departments = [] }: { departments?: Category[] }) {
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
 
-        <Link
-          to="/"
-          className="whitespace-nowrap font-display text-[1.65rem] leading-none tracking-tight lg:text-3xl"
-        >
-          {site.shortName}
+        <Link to="/" aria-label={`${site.shortName}, início`} className="shrink-0 text-primary">
+          <Logo className="h-9 w-auto lg:h-11" />
         </Link>
 
         <nav aria-label="Navegação principal" className="hidden flex-1 lg:block">

@@ -1,5 +1,33 @@
 # Moda Local Chic
 
+**[Abrir o site de demonstração](https://soturine.github.io/morafeminina/)**
+
+![Passeio pelo site no computador](docs/imagens/computador.gif)
+
+<table>
+  <tr>
+    <td><img src="docs/imagens/celular.gif" width="230" alt="Passeio pelo site no celular"></td>
+    <td><img src="docs/imagens/celular-inicio.jpg" width="230" alt="Início, no celular"></td>
+    <td><img src="docs/imagens/celular-peca.jpg" width="230" alt="Uma peça, no celular"></td>
+    <td><img src="docs/imagens/celular-loja.jpg" width="230" alt="A loja, no celular"></td>
+  </tr>
+</table>
+
+<details>
+<summary>Mais telas no computador</summary>
+
+![Início](docs/imagens/computador-inicio.jpg)
+
+![Moda feminina](docs/imagens/computador-feminino.jpg)
+
+![Moda infantil](docs/imagens/computador-infantil.jpg)
+
+![A loja](docs/imagens/computador-loja.jpg)
+
+</details>
+
+> Demonstração: peças, preços e parte das fotos são exemplos. O botão do WhatsApp abre uma conversa de verdade com a loja.
+
 ## Como o site está hoje (dezembro de 2026)
 
 O texto abaixo desta seção é o pedido original do site. O que vale agora:
@@ -1043,3 +1071,9 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+## Demonstração no GitHub Pages
+
+`npm run pagina` monta o site em `pagina/`. O conteúdo dessa pasta vai para a
+branch `pagina`, que é a única coisa publicada. Ela pede para não aparecer no
+Google, para não concorrer com o endereço oficial.

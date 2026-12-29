@@ -18,3 +18,15 @@ Licença CC0 (StockSnap). Não são peças da loja: troque pelas fotos de verdad
 | vestido-azul-florido.webp | Valeria Boltneva | <https://stocksnap.io/photo/woman-dress-KDQ60E3BPD> |
 | vestido-longo-claro.webp | Philip Meurisse | <https://stocksnap.io/photo/model-woman-VQIULCZOYZ> |
 | vestido-vermelho.webp | The Lazy Artist Gallery | <https://stocksnap.io/photo/woman-red-BXQV774BOY> |
+
+## Loja
+
+`loja-*.webp`: tiradas pelo responsável pelo site em 29/12/2026.
+
+## Peças da loja
+
+Da ficha pública da loja no Google Maps, sem nome de autor (2020 e 2021). Antes
+de publicar de vez, confirme a autorização e se a peça ainda existe:
+conjunto-polo-jeans-infantil, conjunto-vermelho-bebe, sandalia-infantil.
+
+De Rafael Souza, na mesma ficha (nov. 2025): vestido-azul-babados, calca-off-white.

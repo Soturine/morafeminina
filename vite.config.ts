@@ -6,10 +6,20 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+// Só `npm run pagina` define PAGINA. No Lovable, nada disto entra.
+const base = process.env["PAGINA"];
+
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(base
+      ? {
+          router: { basepath: base },
+          prerender: { enabled: true, crawlLinks: true, failOnError: true },
+        }
+      : {}),
   },
+  ...(base ? { vite: { base: `${base}/` } } : {}),
 });

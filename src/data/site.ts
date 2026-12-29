@@ -65,11 +65,14 @@ export const site = {
   services: ["Compras na loja", "Retirada na loja", "Entrega"],
 
   /**
-   * Horários de funcionamento. Enquanto a lista estiver vazia, o site exibe
-   * "Consulte nosso horário pelo WhatsApp" em vez de inventar horários.
-   * Exemplo: [{ days: "Segunda a sexta", hours: "09h - 18h" }]
+   * Horário da ficha da loja no Google. Confirme com a loja antes de publicar.
+   * Com a lista vazia, o site convida a perguntar o horário pelo WhatsApp.
    */
-  openingHours: [] as { days: string; hours: string }[],
+  openingHours: [
+    { days: "Segunda a sexta", hours: "9h às 18h" },
+    { days: "Sábado", hours: "9h às 17h" },
+    { days: "Domingo", hours: "9h às 13h" },
+  ] as { days: string; hours: string }[],
 
   /** Campos institucionais opcionais — preencha quando a informação existir. */
   institutional: {
