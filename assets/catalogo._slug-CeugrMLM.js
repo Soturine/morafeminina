@@ -1,0 +1,1 @@
+import{a as e}from"./Section-Db6QCKLb.js";import{a as t,n}from"./index-cZMb5OeE.js";var r=e();function i(){let{slug:e}=n.useParams();return(0,r.jsx)(t,{slug:e})}export{i as component};
