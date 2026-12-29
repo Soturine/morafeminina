@@ -54,15 +54,19 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         title="A página não abriu"
         description="Pode ser a internet. Tente de novo; sua sacola continua guardada."
       />
-      <Button
-        className="mt-8"
-        onClick={() => {
-          void router.invalidate();
-          reset();
-        }}
-      >
-        Tentar de novo
-      </Button>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button
+          onClick={() => {
+            void router.invalidate();
+            reset();
+          }}
+        >
+          Tentar de novo
+        </Button>
+        <WhatsAppLink variant="outline" size="md" context="erro">
+          Perguntar no WhatsApp
+        </WhatsAppLink>
+      </div>
     </Section>
   );
 }
@@ -74,7 +78,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
    */
   validateSearch: readFilters,
   loader: async ({ context }) => ({
-    departments: await context.queryClient.ensureQueryData(departmentsQuery()),
+    // Sem resposta do estoque, o endereço, o horário e o WhatsApp continuam no ar.
+    departments: await context.queryClient.ensureQueryData(departmentsQuery()).catch(() => []),
   }),
   head: () => ({
     meta: [

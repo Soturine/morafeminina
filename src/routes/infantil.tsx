@@ -10,8 +10,8 @@ const description =
   "Roupas infantis confortáveis e bonitas na Mora Moda, em Jacareí - SP. Veja as peças e fale no WhatsApp para tamanhos, faixa etária e disponibilidade.";
 
 export const Route = createFileRoute("/infantil")({
-  loader: ({ context }) => {
-    context.queryClient.ensureQueryData(productsQuery(departmentFilters(SLUG)));
+  loader: async ({ context }) => {
+    await context.queryClient.prefetchQuery(productsQuery(departmentFilters(SLUG)));
   },
   head: () => ({
     meta: [

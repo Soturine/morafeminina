@@ -12,7 +12,7 @@ import {
   type VariantSelection,
 } from "@/domain/catalog/variant-resolution";
 import { useBag } from "@/features/bag/bag-context";
-import { toBagItem } from "@/features/bag/to-bag-item";
+import { priceOf, toBagItem } from "@/features/bag/to-bag-item";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductCard } from "@/components/ProductCard";
 import { Choices, HELP_ME } from "@/components/Choices";
@@ -20,9 +20,14 @@ import { Measures } from "@/components/Measures";
 import { Section, SectionHeading } from "@/components/Section";
 import { Button, ButtonLink } from "@/components/Button";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
+import { formatCents } from "@/domain/catalog/money";
 import { productMessage } from "@/lib/whatsapp";
 import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
+
+/** Peças do mesmo departamento, para "Combina com o que você viu". */
+const nearbyQuery = (departmentId?: string) =>
+  productsQuery(departmentId ? { departmentSlug: departmentId.replace("dep-", "") } : {});
 
 export const Route = createFileRoute("/produto/$slug")({
   loader: async ({ params, context }) => {
@@ -31,6 +36,7 @@ export const Route = createFileRoute("/produto/$slug")({
       context.queryClient.ensureQueryData(productsQuery()),
     ]);
     if (!product) throw notFound();
+    await context.queryClient.ensureQueryData(nearbyQuery(product.departmentId));
     return { name: product.name, departmentId: product.departmentId };
   },
   head: ({ loaderData }) => {
@@ -120,6 +126,7 @@ function ProductDetails({ slug }: { slug: string }) {
   const axes = getVariantAxes(product, selection);
   const images = imagesForVariant(product, resolveVariant(product, selection));
   const hasSizes = view.sizes.length > 0;
+  const chosenPrice = priceOf(view, selection["size"], selection["color"]);
 
   const choose = (key: string, value: string) => {
     if (key === "size") {
@@ -179,7 +186,9 @@ function ProductDetails({ slug }: { slug: string }) {
                 {view.originalPriceLabel}
               </s>
             ) : null}
-            {view.priceLabel ?? "Consulte o preço"}
+            {chosenPrice !== undefined
+              ? formatCents(chosenPrice)
+              : (view.priceLabel ?? "Consulte o preço")}
           </p>
           {product.ageRange?.label ? (
             <p className="mt-2 text-muted-foreground">De {product.ageRange.label}</p>
@@ -257,9 +266,7 @@ function ProductDetails({ slug }: { slug: string }) {
 }
 
 function Related({ slug, departmentId }: { slug: string; departmentId?: string }) {
-  const { data: products } = useSuspenseQuery(
-    productsQuery(departmentId ? { departmentSlug: departmentId.replace("dep-", "") } : {}),
-  );
+  const { data: products } = useSuspenseQuery(nearbyQuery(departmentId));
   const { data: everything } = useSuspenseQuery(productsQuery());
   const related = useMemo(() => {
     const here = products.find((p) => p.slug === slug)?.categoryId;

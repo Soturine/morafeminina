@@ -9,6 +9,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { productsQuery } from "@/features/catalog/queries";
 import { departmentBySlug } from "@/infrastructure/catalog/taxonomy";
 import { Catalog } from "@/components/Catalog";
+import { Pieces } from "@/components/Pieces";
 import { Section, SectionHeading } from "@/components/Section";
 import { track } from "@/lib/analytics";
 
@@ -16,9 +17,13 @@ export function departmentFilters(slug: string) {
   return { departmentSlug: slug } as const;
 }
 
+function Products({ slug }: { slug: string }) {
+  const { data } = useSuspenseQuery(productsQuery(departmentFilters(slug)));
+  return <Catalog products={data} />;
+}
+
 export function DepartmentCatalog({ slug }: { slug: string }) {
   const department = departmentBySlug(slug);
-  const { data: products } = useSuspenseQuery(productsQuery(departmentFilters(slug)));
 
   useEffect(() => {
     track("catalog_view", { segment: slug });
@@ -34,7 +39,9 @@ export function DepartmentCatalog({ slug }: { slug: string }) {
         {...(department?.description ? { description: department.description } : {})}
       />
       <div className="mt-8">
-        <Catalog products={products} />
+        <Pieces>
+          <Products slug={slug} />
+        </Pieces>
       </div>
     </Section>
   );

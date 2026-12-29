@@ -24,6 +24,12 @@ export function SizeDialog({
   const [color, setColor] = useState("");
   const [missing, setMissing] = useState(false);
 
+  /** Tamanho e cor que não existem juntos não aparecem juntos. */
+  const exists = (s: string, c: string) =>
+    product.options.some(
+      (o) => (!s || s === HELP_ME || o.size === s) && (!c || !o.color || o.color === c),
+    );
+
   const confirm = () => {
     if (product.sizes.length > 0 && !size) {
       setMissing(true);
@@ -46,7 +52,7 @@ export function SizeDialog({
         {product.sizes.length > 0 ? (
           <Choices
             legend="Qual é o seu tamanho?"
-            options={product.sizes}
+            options={product.sizes.filter((s) => exists(s, color))}
             value={size}
             onChange={(value) => {
               setSize(value);
@@ -57,7 +63,12 @@ export function SizeDialog({
           />
         ) : null}
         {product.colors.length > 1 ? (
-          <Choices legend="Cor" options={product.colors} value={color} onChange={setColor} />
+          <Choices
+            legend="Cor"
+            options={product.colors.filter((c) => exists(size, c))}
+            value={color}
+            onChange={setColor}
+          />
         ) : null}
         <Button size="lg" className="w-full" onClick={confirm}>
           Colocar na sacola

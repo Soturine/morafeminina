@@ -11,7 +11,7 @@
     "pagina": "node scripts/pagina.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "test": "node --test src/domain/bag.test.ts src/features/catalog/filters.test.ts"
+    "test": "node --test src/domain/bag.test.ts src/features/catalog/filters.test.ts src/infrastructure/catalog/mora-catalog.test.ts"
   },
   "overrides": {
     "rolldown": "1.2.1"

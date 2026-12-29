@@ -2,10 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { demoPhotos } from "@/data/demo-photos";
 import { storePhotos } from "@/data/store-photos";
-import { newProductsQuery, departmentsQuery } from "@/features/catalog/queries";
+import { bestSellersQuery, newProductsQuery, departmentsQuery } from "@/features/catalog/queries";
 import { toProductViews } from "@/features/catalog/view-model";
 import { SmartImage } from "@/components/SmartImage";
 import { ButtonLink } from "@/components/Button";
+import { Pieces } from "@/components/Pieces";
+import { ProductCard } from "@/components/ProductCard";
 import { Rack } from "@/components/Rack";
 import { Reviews } from "@/components/Reviews";
 import { StoreSection } from "@/components/StoreSection";
@@ -17,9 +19,13 @@ const description =
   "Moda feminina e infantil em Jacareí com variedade, qualidade e ótimos preços. Compre na loja, consulte retirada ou entrega e fale conosco pelo WhatsApp.";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => {
-    context.queryClient.ensureQueryData(newProductsQuery({ limit: 12 }));
-    context.queryClient.ensureQueryData(departmentsQuery());
+  // Falha aqui não derruba a página: `prefetchQuery` não lança e as peças avisam no lugar delas.
+  loader: async ({ context: { queryClient } }) => {
+    await Promise.all([
+      queryClient.prefetchQuery(newProductsQuery({ limit: 12 })),
+      queryClient.prefetchQuery(bestSellersQuery(4)),
+      queryClient.prefetchQuery(departmentsQuery()),
+    ]);
   },
   head: () => ({
     meta: [
@@ -163,15 +169,44 @@ function HowItWorks() {
   );
 }
 
-function Index() {
+/** Sem novidade nos últimos dias, a arara não aparece: peça antiga não vira "acabou de chegar". */
+function Arrivals() {
   const { data } = useSuspenseQuery(newProductsQuery({ limit: 12 }));
+  if (data.length === 0) return null;
+  return (
+    <section className="pt-14 md:pt-20" aria-label="Peças que chegaram agora">
+      <Rack products={toProductViews(data)} />
+    </section>
+  );
+}
+
+/** Só existe com venda de verdade contada no Mora. */
+function BestSellers() {
+  const { data } = useSuspenseQuery(bestSellersQuery(4));
+  if (data.length === 0) return null;
+  return (
+    <Section>
+      <SectionHeading title="As mais vendidas" />
+      <ul className="mt-10 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+        {toProductViews(data).map((p) => (
+          <li key={p.id}>
+            <ProductCard product={p} />
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Index() {
   return (
     <>
       <Hero />
-      <section className="pt-14 md:pt-20" aria-label="Peças que chegaram agora">
-        <Rack products={toProductViews(data)} />
-      </section>
-      <Departments />
+      <Pieces className="shell">
+        <Arrivals />
+        <Departments />
+        <BestSellers />
+      </Pieces>
       <HowItWorks />
       <Reviews />
       <StoreSection />

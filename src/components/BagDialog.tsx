@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Minus, Plus } from "lucide-react";
 import { bagMessage, MAX_EACH, totalCents, type BagItem, type Delivery } from "@/domain/bag";
 import { formatCents } from "@/domain/catalog/money";
+import { productsQuery } from "@/features/catalog/queries";
+import { connected } from "@/features/catalog/source";
 import { useBag } from "@/features/bag/bag-context";
 import { Dialog, DialogHeader } from "@/components/Dialog";
 import { Button, ButtonLink } from "@/components/Button";
@@ -14,7 +17,7 @@ const DELIVERY: { id: Delivery; label: string }[] = [
   { id: "entrega", label: "Quero receber em casa" },
 ];
 
-function Line({ item, onRemove }: { item: BagItem; onRemove: () => void }) {
+function Line({ item, gone, onRemove }: { item: BagItem; gone: boolean; onRemove: () => void }) {
   const { change } = useBag();
   const step =
     "grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-secondary disabled:opacity-35";
@@ -28,6 +31,11 @@ function Line({ item, onRemove }: { item: BagItem; onRemove: () => void }) {
           {item.size ? `Tamanho ${item.size}` : "A loja ajuda com o tamanho"}
           {item.color ? `, ${item.color.toLowerCase()}` : ""}
         </p>
+        {gone ? (
+          <p className="mt-1 text-sm font-semibold text-destructive">
+            Acabou no estoque. A loja pode ver outra parecida.
+          </p>
+        ) : null}
         {item.priceCents !== undefined ? (
           <p className="mt-1 font-semibold">{formatCents(item.priceCents * item.quantity)}</p>
         ) : null}
@@ -73,6 +81,21 @@ export function BagDialog() {
   const [name, setName] = useState("");
   const [removed, setRemoved] = useState<BagItem[] | null>(null);
   const [sent, setSent] = useState(false);
+  // Com o estoque ligado, a sacola guardada de ontem avisa o que já foi vendido.
+  const { data: stock } = useQuery({ ...productsQuery(), enabled: connected && open });
+  const isGone = (item: BagItem) =>
+    connected &&
+    stock !== undefined &&
+    !stock.some(
+      (p) =>
+        p.slug === item.slug &&
+        p.variants.some(
+          (v) =>
+            v.active &&
+            (!item.size || v.attributes.size === item.size) &&
+            (!item.color || v.attributes.color === item.color),
+        ),
+    );
   const total = totalCents(items);
   const close = () => {
     setOpen(false);
@@ -119,6 +142,7 @@ export function BagDialog() {
                 <Line
                   key={`${item.slug}|${item.size}|${item.color}`}
                   item={item}
+                  gone={isGone(item)}
                   onRemove={() => {
                     setRemoved(items);
                     change(item, 0);

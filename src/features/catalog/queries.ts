@@ -5,12 +5,17 @@
  * falam apenas com a interface `CatalogRepository`.
  */
 import { queryOptions } from "@tanstack/react-query";
+import type { CatalogRepository } from "@/domain/catalog/repository";
 import type { CatalogFilters } from "@/domain/catalog/types";
+import { MoraCatalogRepository } from "@/infrastructure/catalog/mora-catalog";
 import { staticCatalogRepository } from "@/infrastructure/catalog/static-catalog-repository";
+import { MORA_URL } from "./source";
 import { catalogKeys } from "./catalog-keys";
 
-/** Implementação ativa. Trocar aqui = trocar a fonte de dados do site inteiro. */
-const repository = staticCatalogRepository;
+/** Com o endereço do Mora, o site inteiro lê o estoque da loja; sem ele, mostra os exemplos. */
+const repository: CatalogRepository = MORA_URL
+  ? new MoraCatalogRepository(MORA_URL)
+  : staticCatalogRepository;
 
 export const productsQuery = (filters: CatalogFilters = {}) =>
   queryOptions({

@@ -10,9 +10,11 @@ import {
   categoryName as lookupCategoryName,
   departmentName as lookupDepartmentName,
 } from "@/infrastructure/catalog/static-catalog-repository";
+import { connected } from "./source";
 
-export const PRICE_DISCLAIMER =
-  "Site em demonstração: preços, tamanhos e parte das fotos são exemplos. A loja confirma tudo pelo WhatsApp.";
+export const PRICE_DISCLAIMER = connected
+  ? "Preços e tamanhos do estoque da loja. Outra pessoa pode levar antes: a loja confirma e separa pelo WhatsApp."
+  : "Site em demonstração: preços, tamanhos e parte das fotos são exemplos. A loja confirma tudo pelo WhatsApp.";
 
 export type ProductView = {
   id: string;
@@ -32,6 +34,8 @@ export type ProductView = {
   priceVerified: boolean;
   sizes: string[];
   colors: string[];
+  /** Combinações que existem de verdade; vazio quando a loja só informou as listas. */
+  options: { size: string; color: string; priceCents?: number }[];
   ageLabel?: string;
   isNew: boolean;
   isDemonstration: boolean;
@@ -61,11 +65,20 @@ export function toProductView(product: Product): ProductView {
     priceVerified: pricing?.verified ?? false,
     sizes: uniqueAttribute(product, "size"),
     colors: uniqueAttribute(product, "color"),
+    options: product.variants
+      .filter((v) => v.active)
+      .map((v) => ({
+        size: v.attributes.size ?? "",
+        color: v.attributes.color ?? "",
+        ...(v.pricing?.currentPriceCents !== undefined
+          ? { priceCents: v.pricing.currentPriceCents }
+          : {}),
+      })),
     isNew: (product.tags ?? []).includes("novidade"),
     isDemonstration: product.dataStatus === "demonstration",
   };
 
-  const categoryName = lookupCategoryName(product.categoryId);
+  const categoryName = product.categoryName ?? lookupCategoryName(product.categoryId);
   if (categoryName) view.categoryName = categoryName;
   const departmentName = lookupDepartmentName(product.departmentId);
   if (departmentName) view.departmentName = departmentName;
@@ -78,7 +91,8 @@ export function toProductView(product: Product): ProductView {
 
   if (current !== undefined) {
     view.priceValue = fromCents(current);
-    view.priceLabel = formatCents(current);
+    const varies = view.options.some((o) => o.priceCents !== undefined && o.priceCents > current);
+    view.priceLabel = `${varies ? "A partir de " : ""}${formatCents(current)}`;
     view.priceCents = current;
     if (pricing?.verified && original !== undefined && original > current) {
       view.originalPriceLabel = formatCents(original);
