@@ -4,14 +4,12 @@
 
 ![Passeio pelo site no computador](docs/imagens/computador.gif)
 
-<table>
-  <tr>
-    <td><img src="docs/imagens/celular.gif" width="230" alt="Passeio pelo site no celular"></td>
-    <td><img src="docs/imagens/celular-inicio.jpg" width="230" alt="Início, no celular"></td>
-    <td><img src="docs/imagens/celular-peca.jpg" width="230" alt="Uma peça, no celular"></td>
-    <td><img src="docs/imagens/celular-loja.jpg" width="230" alt="A loja, no celular"></td>
-  </tr>
-</table>
+<p align="center">
+  <img src="docs/imagens/celular.gif" width="140" align="top" alt="Passeio pelo site no celular">
+  <img src="docs/imagens/celular-inicio.jpg" width="140" align="top" alt="Início, no celular">
+  <img src="docs/imagens/celular-peca.jpg" width="140" align="top" alt="Uma peça, no celular">
+  <img src="docs/imagens/celular-loja.jpg" width="140" align="top" alt="A loja, no celular">
+</p>
 
 <details>
 <summary>Mais telas no computador</summary>
@@ -34,20 +32,17 @@ Site da loja: a pessoa escolhe as peças, diz o tamanho e manda tudo em uma mens
 
 ```bash
 npm install
-npm run dev      # abre o site no computador
-npm test         # confere sacola, filtros e leitura do estoque
-npm run lint
-npm run build
+npm run dev
 ```
+
+`npm run dev` abre o site no computador. Antes de enviar uma mudança, rode `npm test`, que confere sacola, filtros e leitura do estoque, `npm run lint` e `npm run build`.
 
 ## De onde vêm as peças
 
-O site tem dois modos, e a escolha é uma variável só.
+O site tem dois modos, e quem escolhe é a variável `VITE_MORA_URL`:
 
-| `VITE_MORA_URL` | O que aparece |
-|---|---|
-| Vazia, como hoje | As peças de exemplo de `src/data/products.ts` |
-| Endereço da vitrine da loja no Mora Core | As peças do estoque da loja |
+- **Vazia, como hoje:** aparecem as peças de exemplo de `src/data/products.ts`.
+- **Com o endereço da vitrine da loja no Mora Core:** aparecem as peças do estoque da loja.
 
 Para ligar, copie `.env.example` para `.env.local`, preencha o endereço e rode de novo. No Lovable, a variável entra na configuração do projeto. O endereço é público, não é senha.
 
@@ -73,12 +68,10 @@ A leitura pode ter até cerca de dois minutos. Por isso a loja ainda confirma pe
 
 ## Onde mexer
 
-| Quero mudar | Arquivo |
-|---|---|
-| Telefone, endereço, horário | `src/data/site.ts` |
-| Cores e letras | `src/styles.css` (o roxo e o rosa são os do cartão da loja) |
-| Leitura do estoque | `src/infrastructure/catalog/mora-catalog.ts` |
-| Regras para quem programa | [AGENTS.md](AGENTS.md) |
+- **Telefone, endereço e horário:** [site.ts](src/data/site.ts)
+- **Cores e letras:** [styles.css](src/styles.css). O roxo e o rosa são os do cartão da loja.
+- **Leitura do estoque:** [mora-catalog.ts](src/infrastructure/catalog/mora-catalog.ts)
+- **Regras para quem programa:** [AGENTS.md](AGENTS.md)
 
 ## Publicar
 
