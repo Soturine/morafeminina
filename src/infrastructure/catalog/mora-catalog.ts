@@ -12,8 +12,20 @@ import type {
   FeaturedProductsOptions,
   NewProductsOptions,
 } from "@/domain/catalog/repository";
-import type { CatalogFilters, Category, Product, ProductVariant } from "@/domain/catalog/types";
+import type {
+  CatalogFilters,
+  Category,
+  Product,
+  ProductVariant,
+  SizeTable,
+} from "@/domain/catalog/types";
 import { categoryId, departmentBySlug, departments, slugify } from "./taxonomy.ts";
+
+const sheetSchema = z.object({
+  composition: z.string(),
+  measuresOf: z.enum(["garment", "body"]),
+  measures: z.array(z.object({ size: z.string().min(1), values: z.record(z.number()) })),
+});
 
 const pieceSchema = z.object({
   slug: z.string().min(1),
@@ -32,13 +44,45 @@ const pieceSchema = z.object({
       available: z.boolean(),
     }),
   ),
-  images: z.array(z.object({ id: z.string().min(1), alt: z.string() })),
+  images: z.array(
+    z.object({ id: z.string().min(1), alt: z.string(), color: z.string().default("") }),
+  ),
+  // Ficha que não deu para ler some sozinha; a peça continua à venda.
+  sheet: sheetSchema.optional().catch(undefined),
 });
 
 const pageSchema = z.object({ pieces: z.array(z.unknown()), next: z.string() });
 
 /** Nomes do Mora para os que este site usa; qualquer outro atributo passa como está. */
 const ATTRIBUTES: Record<string, string> = { cor: "color", tamanho: "size", modelo: "model" };
+
+/** Medidas que o Mora conhece, na ordem da tabela. */
+const MEASURES: Record<string, string> = {
+  bust: "Busto",
+  waist: "Cintura",
+  hip: "Quadril",
+  length: "Comprimento",
+  sleeve: "Manga",
+  shoulder: "Ombro",
+  inseam: "Entrepernas",
+  foot: "Pé",
+};
+
+/** O Mora guarda milímetros; a página mostra centímetros. */
+function sizeTable(sheet: z.infer<typeof sheetSchema>): SizeTable | undefined {
+  const used = Object.keys(MEASURES).filter((m) =>
+    sheet.measures.some((row) => (row.values[m] ?? 0) > 0),
+  );
+  if (used.length === 0) return undefined;
+  return {
+    of: sheet.measuresOf,
+    columns: used.map((m) => MEASURES[m] ?? m),
+    rows: sheet.measures.map(({ size, values }) => ({
+      size,
+      cells: used.map((m) => (values[m] ? (values[m] / 10).toLocaleString("pt-BR") : "")),
+    })),
+  };
+}
 
 /** Peça com dado estranho fica de fora sem derrubar as outras. */
 export function toProducts(pieces: unknown[], base: string): Product[] {
@@ -71,6 +115,7 @@ export function toProducts(pieces: unknown[], base: string): Product[] {
         srcLarge: `${base}/foto/${image.id}`,
         alt: image.alt || piece.name,
         position,
+        ...(image.color ? { color: image.color } : {}),
       })),
       variants,
       pricing: { currentPriceCents: Math.min(...prices), currency: "BRL", verified: true },
@@ -80,6 +125,9 @@ export function toProducts(pieces: unknown[], base: string): Product[] {
       tags: [...(piece.new ? ["novidade"] : []), ...(piece.bestSeller ? ["mais-vendida"] : [])],
     };
     if (piece.description) product.description = piece.description;
+    if (piece.sheet?.composition) product.composition = piece.sheet.composition;
+    const table = piece.sheet && sizeTable(piece.sheet);
+    if (table) product.sizeTable = table;
     if (department) product.departmentId = department.id;
     if (piece.category) {
       product.categoryName = piece.category;

@@ -28,6 +28,8 @@ export type ProductImage = {
   /** Parte da foto que não pode ser cortada, no formato de `object-position`. */
   focus?: string;
   role?: "primary" | "gallery" | "detail" | "variant";
+  /** Cor da peça nesta foto, quando a loja informou. */
+  color?: string;
 };
 
 export type Pricing = {
@@ -54,6 +56,15 @@ export type ProductVariant = {
   pricing?: Pricing;
   availability: Availability;
   imageIds?: string[];
+};
+
+/** Medidas que a loja tirou de cada tamanho, já em centímetros e por escrito. */
+export type SizeTable = {
+  /** `garment`: a peça esticada na mesa; `body`: o corpo de quem veste. */
+  of: "garment" | "body";
+  columns: string[];
+  /** Medida que ninguém tirou vem vazia. */
+  rows: { size: string; cells: string[] }[];
 };
 
 export type CategorySeo = {
@@ -97,6 +108,10 @@ export type Product = {
   images: ProductImage[];
   variants: ProductVariant[];
   pricing?: Pricing;
+
+  /** Como está na etiqueta da peça. */
+  composition?: string;
+  sizeTable?: SizeTable;
 
   dataStatus: DataStatus;
   publishStatus: PublishStatus;

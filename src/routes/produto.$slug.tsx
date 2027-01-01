@@ -6,6 +6,7 @@ import { productQuery, productsQuery } from "@/features/catalog/queries";
 import { PRICE_DISCLAIMER, toProductView, toProductViews } from "@/features/catalog/view-model";
 import {
   getVariantAxes,
+  imagesForColor,
   imagesForVariant,
   resolveVariant,
   sanitizeSelection,
@@ -17,6 +18,7 @@ import { ProductGallery } from "@/components/ProductGallery";
 import { ProductCard } from "@/components/ProductCard";
 import { Choices, HELP_ME } from "@/components/Choices";
 import { Measures } from "@/components/Measures";
+import { SizeTable } from "@/components/SizeTable";
 import { Section, SectionHeading } from "@/components/Section";
 import { Button, ButtonLink } from "@/components/Button";
 import { WhatsAppLink } from "@/components/WhatsAppLink";
@@ -124,7 +126,10 @@ function ProductDetails({ slug }: { slug: string }) {
 
   const view = toProductView(product);
   const axes = getVariantAxes(product, selection);
-  const images = imagesForVariant(product, resolveVariant(product, selection));
+  const images = imagesForColor(
+    imagesForVariant(product, resolveVariant(product, selection)),
+    selection["color"],
+  );
   const hasSizes = view.sizes.length > 0;
   const chosenPrice = priceOf(view, selection["size"], selection["color"]);
 
@@ -155,7 +160,8 @@ function ProductDetails({ slug }: { slug: string }) {
     <>
       <div className="shell grid grid-cols-[minmax(0,1fr)] gap-8 pb-16 pt-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16 lg:pt-10">
         <div ref={gallery} className="max-lg:-mx-5 md:max-lg:mx-0">
-          <ProductGallery images={images} name={product.name} />
+          {/* Outra cor abre na primeira foto dela. */}
+          <ProductGallery key={images[0]?.id} images={images} name={product.name} />
         </div>
 
         <div className="lg:sticky lg:top-28 lg:self-start">
@@ -238,6 +244,13 @@ function ProductDetails({ slug }: { slug: string }) {
           {product.description ? (
             <p className="mt-8 text-pretty leading-relaxed">{product.description}</p>
           ) : null}
+          {product.composition ? (
+            <p className="mt-4">
+              <span className="font-semibold">Composição</span>{" "}
+              <span className="text-muted-foreground">{product.composition}</span>
+            </p>
+          ) : null}
+          {product.sizeTable ? <SizeTable table={product.sizeTable} /> : null}
           <p className="mt-8 border-t border-border pt-5 text-sm leading-relaxed text-muted-foreground">
             {PRICE_DISCLAIMER}
           </p>
@@ -274,7 +287,10 @@ function Related({ slug, departmentId }: { slug: string; departmentId?: string }
       (a, b) => Number(b.categoryId === here) - Number(a.categoryId === here),
     );
     return toProductViews(
-      [...new Set([...near, ...everything])].filter((p) => p.slug !== slug).slice(0, 4),
+      // As duas listas chegam em leituras diferentes: a mesma peça se reconhece pelo endereço.
+      [...new Map([...near, ...everything].map((p) => [p.slug, p])).values()]
+        .filter((p) => p.slug !== slug)
+        .slice(0, 4),
     );
   }, [products, everything, slug]);
 

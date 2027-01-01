@@ -110,6 +110,12 @@ export function sanitizeSelection(
   return next;
 }
 
+/** Fotos da cor escolhida e as que servem para qualquer cor; sem foto da cor, ficam todas. */
+export function imagesForColor(images: ProductImage[], color?: string): ProductImage[] {
+  const own = images.filter((image) => color && image.color === color);
+  return own.length > 0 ? [...own, ...images.filter((image) => !image.color)] : images;
+}
+
 /** Imagens específicas da variante, com fallback para as imagens do produto. */
 export function imagesForVariant(product: Product, variant: ProductVariant | null): ProductImage[] {
   if (variant?.imageIds?.length) {
