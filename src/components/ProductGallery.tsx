@@ -75,6 +75,11 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
             onClose={() => setZoomOpen(false)}
           />
         ) : null}
+        {active.color ? (
+          <p className="mt-2 text-sm text-muted-foreground max-md:px-5">
+            Cor nesta foto: {active.color}
+          </p>
+        ) : null}
       </div>
 
       {images.length > 1 ? (

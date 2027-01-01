@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { imagesForColor } from "../../domain/catalog/variant-resolution.ts";
 import { MoraCatalogRepository, toProducts } from "./mora-catalog.ts";
 
 const option = (id: string, attributes: Record<string, string>, priceCents: string, on = true) => ({
@@ -76,6 +77,59 @@ test("só mostra o tamanho e a cor que há na loja, com o preço deles", () => {
   assert.equal(dress?.categoryName, "Vestidos");
   assert.deepEqual(dress?.tags, ["novidade"]);
   assert.equal(dress?.images[0]?.src, "https://mora.example/foto/foto-vestido?w=800");
+});
+
+test("a foto segue a cor escolhida, e a que não diz a cor serve para todas", () => {
+  const photo = (id: string, color?: string) => ({ id, alt: "", ...(color ? { color } : {}) });
+  const [dress] = toProducts(
+    [piece("v", { images: [photo("a", "Preto"), photo("b", "Azul"), photo("c")] })],
+    "",
+  );
+  const ids = (color?: string) => imagesForColor(dress?.images ?? [], color).map((i) => i.id);
+  assert.deepEqual(ids("Azul"), ["b", "c"]);
+  assert.deepEqual(ids("Verde"), ["a", "b", "c"], "sem foto da cor, a cliente vê todas");
+  assert.deepEqual(ids(), ["a", "b", "c"]);
+});
+
+test("composição e medidas vêm da ficha; ficha vazia, estranha ou ausente não derruba a peça", () => {
+  const sheet = (extra: object) => ({
+    audience: "women",
+    composition: "",
+    measuresOf: "garment",
+    measures: [],
+    ...extra,
+  });
+  const [full, empty, odd, old] = toProducts(
+    [
+      piece("cheia", {
+        sheet: sheet({
+          composition: "100% linho",
+          measures: [
+            { size: "P", values: { length: 620, bust: 885 } },
+            { size: "M", values: { bust: 920 } },
+          ],
+        }),
+      }),
+      piece("vazia", { sheet: sheet({}) }),
+      piece("estranha", { sheet: sheet({ measuresOf: "alien" }) }),
+      piece("antiga"),
+    ],
+    "",
+  );
+  assert.equal(full?.composition, "100% linho");
+  assert.deepEqual(full?.sizeTable, {
+    of: "garment",
+    columns: ["Busto", "Comprimento"],
+    rows: [
+      { size: "P", cells: ["88,5", "62"] },
+      { size: "M", cells: ["92", ""] },
+    ],
+  });
+  for (const p of [empty, odd, old]) {
+    assert.ok(p, "a peça continua no site");
+    assert.equal(p.sizeTable, undefined);
+    assert.equal(p.composition, undefined);
+  }
 });
 
 test("peça esgotada, sem foto ou com dado estranho não derruba nem aparece", () => {
